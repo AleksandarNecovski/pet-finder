@@ -1,0 +1,16 @@
+# Иста база кај двајцата: docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: petfinder-db
+    environment:
+      POSTGRES_DB: petfinder
+      POSTGRES_USER: petfinder
+      POSTGRES_PASSWORD: petfinder
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
