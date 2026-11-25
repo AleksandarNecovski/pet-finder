@@ -85,13 +85,43 @@ public class ReportService {
         return ReportResponse.from(r, null, contact);
     }
 
-    /** Нова пријава. По commit, ReportCreatedEvent ги стартува AI векторот и барањето поклопувања. */
+    /** Нова пријава. По commit, ReportSavedEvent ги стартува AI векторот и барањето поклопувања. */
     @Transactional
     public ReportResponse create(Long userId, CreateReportRequest req) {
         User owner = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Корисникот не постои"));
         Report r = new Report();
         r.setUser(owner);
         r.setType(req.type());
+        r.setStatus(ReportStatus.ACTIVE);
+        applyFields(r, req);
+        Report saved = reports.save(r);
+        events.publishEvent(new ReportSavedEvent(saved.getId()));
+        return ReportResponse.from(saved, null, null);
+    }
+
+    /**
+     * „Уреди“: истото тело како при креирање. Само сопственикот, само активни пријави.
+     * Типот (изгубено/пронајдено) не се менува. По зачувување повторно се бараат поклопувања
+     * (постоечките остануваат, нови не се дуплираат).
+     */
+    @Transactional
+    public ReportResponse update(Long userId, Long reportId, CreateReportRequest req) {
+        Report r = reports.findById(reportId).orElseThrow(() -> ApiException.notFound("Пријавата не постои"));
+        if (!r.getUser().getId().equals(userId)) {
+            throw ApiException.forbidden("Само сопственикот може да ја уредува пријавата");
+        }
+        if (r.getStatus() != ReportStatus.ACTIVE) {
+            throw ApiException.conflict("Решените пријави не може да се уредуваат");
+        }
+        if (req.type() != r.getType()) {
+            throw ApiException.badRequest("Не може да се смени дали е изгубено или пронајдено");
+        }
+        applyFields(r, req);
+        events.publishEvent(new ReportSavedEvent(r.getId()));
+        return ReportResponse.from(r, null, null);
+    }
+
+    private static void applyFields(Report r, CreateReportRequest req) {
         r.setSpecies(req.species());
         r.setBreed(blankToNull(req.breed()));
         r.setColors(blankToNull(req.colors()));
@@ -103,10 +133,6 @@ public class ReportService {
         r.setLng(req.lng());
         r.setAddress(blankToNull(req.address()));
         r.setEventDate(req.eventDate());
-        r.setStatus(ReportStatus.ACTIVE);
-        Report saved = reports.save(r);
-        events.publishEvent(new ReportCreatedEvent(saved.getId()));
-        return ReportResponse.from(saved, null, null);
     }
 
     /** „Миленичето е пронајдено“. Само сопственикот; повторен повик не прави ништо. */

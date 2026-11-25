@@ -21,7 +21,7 @@ public class MatchingListener {
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onReportCreated(ReportCreatedEvent event) {
+    public void onReportSaved(ReportSavedEvent event) {
         Long id = event.reportId();
         try {
             ai.embed(matching.embeddingText(id)).ifPresent(vector -> matching.saveEmbedding(id, vector));

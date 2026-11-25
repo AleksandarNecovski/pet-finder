@@ -154,6 +154,7 @@ pet-finder/
 | GET | `/api/reports?lat=&lng=&radiusKm=&type=&species=&from=` | активни пријави за мапата; сите параметри се опционални, `from` = датум (2026-11-01), со lat/lng секоја пријава има `distanceM` |
 | GET | `/api/reports/{id}` | детали |
 | GET | `/api/reports/mine` | пријави на најавениот корисник |
+| PUT | `/api/reports/{id}` | „Уреди“: исто тело како POST; само сопственикот, само активни, типот не се менува; повторно се бараат поклопувања |
 | PUT | `/api/reports/{id}/resolve` | „Миленичето е пронајдено“ |
 | GET | `/api/reports/{id}/matches` | можни поклопувања (само сопственикот), со двете пријави и контакт |
 | PUT | `/api/matches/{id}` | `{ status: "CONFIRMED" \| "REJECTED" }`; при потврда другата страна добива известување |

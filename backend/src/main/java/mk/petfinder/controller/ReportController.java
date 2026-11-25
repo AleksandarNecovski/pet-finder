@@ -70,6 +70,12 @@ public class ReportController {
         return reportService.resolve(currentUserId(), id);
     }
 
+    /** „Уреди“: исто тело како POST. Само сопственикот (403), само активни (409), типот не се менува (400). */
+    @PutMapping("/{id}")
+    public ReportResponse update(@PathVariable Long id, @Valid @RequestBody CreateReportRequest request) {
+        return reportService.update(currentUserId(), id, request);
+    }
+
     private static Long currentUserId() {
         return CurrentUser.id().orElseThrow(() -> ApiException.unauthorized("Не сте најавени"));
     }
