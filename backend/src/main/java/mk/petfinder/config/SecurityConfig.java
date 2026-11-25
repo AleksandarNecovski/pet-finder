@@ -15,7 +15,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Јавно: најава/регистрација, читање пријави (мапа и детали), слики.
+ * Јавно: најава/регистрација, читање пријави (мапа и детали), слики, Swagger UI.
  * Сè друго бара JWT. Без token или со истечен token → 401.
  */
 @Configuration
@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/reports/mine").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/reports", "/api/reports/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

@@ -274,4 +274,5 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 
 - Flyway ја креира базата при првото стартување, а `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје.
 - Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
+- **Swagger UI** (пробување на целото API во прелистувач): http://localhost:8080/swagger-ui.html. Прво `POST /api/auth/login` → копирај го `token` → копче **Authorize** → залепи го.
 - OpenAI клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.
