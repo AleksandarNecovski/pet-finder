@@ -43,6 +43,10 @@ server:
   port: 8080
 
 app:
+  jwt:
+    # Само за локален развој. Вистинскиот secret се става во JWT_SECRET или application-local.yml.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    expiration: 24h
   uploads-dir: uploads
   matching:
     radius-m: 5000
