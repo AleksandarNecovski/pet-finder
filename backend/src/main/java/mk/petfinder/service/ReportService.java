@@ -1,16 +1,20 @@
 package mk.petfinder.service;
 
 import lombok.RequiredArgsConstructor;
+import mk.petfinder.dto.report.CreateReportRequest;
 import mk.petfinder.dto.report.ReportResponse;
 import mk.petfinder.dto.report.ReportResponse.ContactInfo;
 import mk.petfinder.exception.ApiException;
 import mk.petfinder.model.Report;
 import mk.petfinder.model.User;
+import mk.petfinder.model.enums.ReportStatus;
 import mk.petfinder.model.enums.ReportType;
 import mk.petfinder.model.enums.Species;
 import mk.petfinder.repository.ReportRepository;
 import mk.petfinder.repository.ReportRepository.ReportHit;
+import mk.petfinder.repository.UserRepository;
 import mk.petfinder.security.CurrentUser;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +35,8 @@ public class ReportService {
     private static final double MAX_RADIUS_KM = 100;
 
     private final ReportRepository reports;
+    private final UserRepository users;
+    private final ApplicationEventPublisher events;
 
     /** Пријави за мапата. lat и lng се праќаат заедно; без нив нема растојание ни радиус. */
     @Transactional(readOnly = true)
@@ -77,6 +83,45 @@ public class ReportService {
                 visible ? owner.getEmail() : null,
                 visible);
         return ReportResponse.from(r, null, contact);
+    }
+
+    /** Нова пријава. По commit, ReportCreatedEvent ги стартува AI векторот и барањето поклопувања. */
+    @Transactional
+    public ReportResponse create(Long userId, CreateReportRequest req) {
+        User owner = users.findById(userId).orElseThrow(() -> ApiException.unauthorized("Корисникот не постои"));
+        Report r = new Report();
+        r.setUser(owner);
+        r.setType(req.type());
+        r.setSpecies(req.species());
+        r.setBreed(blankToNull(req.breed()));
+        r.setColors(blankToNull(req.colors()));
+        r.setSize(req.size());
+        r.setFeatures(blankToNull(req.features()));
+        r.setDescription(blankToNull(req.description()));
+        r.setImageUrl(blankToNull(req.imageUrl()));
+        r.setLat(req.lat());
+        r.setLng(req.lng());
+        r.setAddress(blankToNull(req.address()));
+        r.setEventDate(req.eventDate());
+        r.setStatus(ReportStatus.ACTIVE);
+        Report saved = reports.save(r);
+        events.publishEvent(new ReportCreatedEvent(saved.getId()));
+        return ReportResponse.from(saved, null, null);
+    }
+
+    /** „Миленичето е пронајдено“. Само сопственикот; повторен повик не прави ништо. */
+    @Transactional
+    public ReportResponse resolve(Long userId, Long reportId) {
+        Report r = reports.findById(reportId).orElseThrow(() -> ApiException.notFound("Пријавата не постои"));
+        if (!r.getUser().getId().equals(userId)) {
+            throw ApiException.forbidden("Само сопственикот може да ја затвори пријавата");
+        }
+        r.setStatus(ReportStatus.RESOLVED);
+        return ReportResponse.from(r, null, null);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 
     /** Пријавите на најавениот корисник (активни и решени), најнови прво. */

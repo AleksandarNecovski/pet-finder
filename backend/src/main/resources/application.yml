@@ -29,6 +29,10 @@ spring:
       max-file-size: 8MB
       max-request-size: 10MB
 
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true   # "dog" и "DOG" се исто во JSON
+
   ai:
     openai:
       api-key: ${OPENAI_API_KEY:not-set}   # без клуч апликацијата стартува, AI повиците враќаат грешка
@@ -48,6 +52,7 @@ app:
     secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
     expiration: 24h
   uploads-dir: uploads
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}   # за линкови во email
   matching:
     radius-m: 5000
     max-days: 30

@@ -1,6 +1,8 @@
 package mk.petfinder.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import mk.petfinder.dto.report.CreateReportRequest;
 import mk.petfinder.dto.report.ReportResponse;
 import mk.petfinder.exception.ApiException;
 import mk.petfinder.model.enums.ReportType;
@@ -8,10 +10,15 @@ import mk.petfinder.model.enums.Species;
 import mk.petfinder.security.CurrentUser;
 import mk.petfinder.service.ReportService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
@@ -39,15 +46,31 @@ public class ReportController {
         return reportService.search(lat, lng, radiusKm, type, species, from);
     }
 
+    /** Нова пријава (бара најава). 201 → пријавата; поклопувањата се бараат во позадина. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReportResponse create(@Valid @RequestBody CreateReportRequest request) {
+        return reportService.create(currentUserId(), request);
+    }
+
     /** Пријавите на најавениот корисник. Мора да е пред /{id}. */
     @GetMapping("/mine")
     public List<ReportResponse> mine() {
-        Long userId = CurrentUser.id().orElseThrow(() -> ApiException.unauthorized("Не сте најавени"));
-        return reportService.mine(userId);
+        return reportService.mine(currentUserId());
     }
 
     @GetMapping("/{id}")
     public ReportResponse get(@PathVariable Long id) {
         return reportService.get(id);
+    }
+
+    /** „Миленичето е пронајдено“ → status RESOLVED. Само сопственикот (инаку 403). */
+    @PutMapping("/{id}/resolve")
+    public ReportResponse resolve(@PathVariable Long id) {
+        return reportService.resolve(currentUserId(), id);
+    }
+
+    private static Long currentUserId() {
+        return CurrentUser.id().orElseThrow(() -> ApiException.unauthorized("Не сте најавени"));
     }
 }
