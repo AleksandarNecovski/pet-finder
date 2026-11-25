@@ -16,6 +16,10 @@ dist/
 uploads/
 .env
 .env.*
+# Vite: non-secret dev settings (e.g. VITE_USE_MOCK) are shared through the repo
+!frontend/.env.development
+!.env.example
+!**/.env.example
 
 # OS
 .DS_Store

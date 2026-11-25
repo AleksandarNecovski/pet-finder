@@ -1,0 +1,20 @@
+# Копирај го овој фајл како application-local.yml (истата папка) и пополни ги вредностите.
+# application-local.yml е во .gitignore и НИКОГАШ не оди на GitHub.
+
+spring:
+  ai:
+    openai:
+      api-key: sk-...                 # OpenAI клучот (споделете го приватно)
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your.address@gmail.com
+    password: app-password            # Gmail „App password“, не обичната лозинка
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+app:
+  jwt:
+    secret: change-me-to-a-long-random-string-at-least-32-chars
