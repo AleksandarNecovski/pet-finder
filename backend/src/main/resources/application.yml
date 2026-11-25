@@ -34,6 +34,8 @@ spring:
       accept-case-insensitive-enums: true   # "dog" и "DOG" се исто во JSON
 
   ai:
+    retry:
+      max-attempts: 2          # да не чека минути ако OpenAI не одговара
     openai:
       api-key: ${OPENAI_API_KEY:not-set}   # без клуч апликацијата стартува, AI повиците враќаат грешка
       chat:
