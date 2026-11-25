@@ -45,6 +45,10 @@ public class Report {
     @Column(nullable = false, length = 10)
     private ReportType type;
 
+    /** Име на миленикот (опционално, обично само кај изгубени). */
+    @Column(length = 50)
+    private String name;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Species species;
@@ -52,7 +56,7 @@ public class Report {
     @Column(length = 100)
     private String breed;
 
-    /** Бои одделени со запирка, пр. „бела, кафеава“. */
+    /** Во базата: бои одделени со запирка, пр. „бела, кафеава“. Во API-то е листа. */
     @Column(length = 255)
     private String colors;
 

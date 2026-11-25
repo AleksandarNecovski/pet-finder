@@ -11,18 +11,30 @@ import mk.petfinder.model.enums.ReportType;
 import mk.petfinder.model.enums.Species;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
- * Тело на POST /api/reports. imageUrl е вредноста што ја вратил /api/images или /api/ai/analyze.
+ * Тело на POST /api/reports и PUT /api/reports/{id}.
+ * imageUrl е вредноста што ја вратил /api/images или /api/ai/analyze.
+ * colors и features се листи, исто како во одговорот од /api/ai/analyze.
  * eventDate е во ISO формат, пр. "2026-11-25T18:30:00Z" (во JS: new Date().toISOString()).
  */
 public record CreateReportRequest(
         @NotNull(message = "Изберете дали е изгубено или пронајдено") ReportType type,
+
+        @Size(max = 50, message = "Името може да има најмногу 50 знаци") String name,
+
         @NotNull(message = "Изберете вид") Species species,
         @Size(max = 100, message = "Расата е предолга") String breed,
-        @Size(max = 255, message = "Боите се предолги") String colors,
+
+        @Size(max = 8, message = "Најмногу 8 бои")
+        List<@Size(max = 20, message = "Името на бојата е предолго") String> colors,
+
         PetSize size,
-        @Size(max = 2000, message = "Особините се предолги") String features,
+
+        @Size(max = 15, message = "Најмногу 15 особини")
+        List<@Size(max = 100, message = "Особината е предолга") String> features,
+
         @Size(max = 2000, message = "Описот е предолг") String description,
 
         @Pattern(regexp = "^/uploads/[A-Za-z0-9-]+\\.(jpg|png|webp)$", message = "Невалидна слика")

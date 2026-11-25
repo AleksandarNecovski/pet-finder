@@ -1,15 +1,19 @@
 package mk.petfinder.dto.report;
 
 import mk.petfinder.model.Report;
+import mk.petfinder.model.TextList;
 import mk.petfinder.model.enums.PetSize;
 import mk.petfinder.model.enums.ReportStatus;
 import mk.petfinder.model.enums.ReportType;
 import mk.petfinder.model.enums.Species;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Пријава како ја гледа frontend-от. Имињата на полињата се исти како во frontend/src/api/mock.js.
+ * name: име на миленикот или null (пронајдените обично немаат име).
+ * colors, features: листи, пр. ["бела", "кафеава"].
  * distanceM: метри од (lat, lng) во барањето, или null.
  * contact: само во детали; телефон и email се null ако корисникот не е најавен.
  */
@@ -17,11 +21,12 @@ public record ReportResponse(
         Long id,
         Long userId,
         ReportType type,
+        String name,
         Species species,
         String breed,
-        String colors,
+        List<String> colors,
         PetSize size,
-        String features,
+        List<String> features,
         String description,
         String imageUrl,
         Double lat,
@@ -39,8 +44,9 @@ public record ReportResponse(
 
     public static ReportResponse from(Report r, Double distanceM, ContactInfo contact) {
         return new ReportResponse(
-                r.getId(), r.getUser().getId(), r.getType(), r.getSpecies(), r.getBreed(), r.getColors(),
-                r.getSize(), r.getFeatures(), r.getDescription(), r.getImageUrl(), r.getLat(), r.getLng(),
+                r.getId(), r.getUser().getId(), r.getType(), r.getName(), r.getSpecies(), r.getBreed(),
+                TextList.split(r.getColors()), r.getSize(), TextList.split(r.getFeatures()),
+                r.getDescription(), r.getImageUrl(), r.getLat(), r.getLng(),
                 r.getAddress(), r.getEventDate(), r.getStatus(), r.getCreatedAt(),
                 distanceM == null ? null : (double) Math.round(distanceM), contact);
     }
