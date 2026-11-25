@@ -12,4 +12,18 @@ client.interceptors.request.use((config) => {
   return config
 })
 
+// If the token is expired or invalid, log the user out and go to the login page
+client.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isAuthCall = error.config?.url?.startsWith('/auth')
+    if (error.response?.status === 401 && !isAuthCall) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  },
+)
+
 export default client
