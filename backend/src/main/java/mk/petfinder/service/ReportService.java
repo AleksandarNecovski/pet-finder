@@ -6,6 +6,7 @@ import mk.petfinder.dto.report.ReportResponse;
 import mk.petfinder.dto.report.ReportResponse.ContactInfo;
 import mk.petfinder.exception.ApiException;
 import mk.petfinder.model.Report;
+import mk.petfinder.model.TextList;
 import mk.petfinder.model.User;
 import mk.petfinder.model.enums.ReportStatus;
 import mk.petfinder.model.enums.ReportType;
@@ -122,11 +123,12 @@ public class ReportService {
     }
 
     private static void applyFields(Report r, CreateReportRequest req) {
+        r.setName(blankToNull(req.name()));
         r.setSpecies(req.species());
         r.setBreed(blankToNull(req.breed()));
-        r.setColors(blankToNull(req.colors()));
+        r.setColors(TextList.join(req.colors()));
         r.setSize(req.size());
-        r.setFeatures(blankToNull(req.features()));
+        r.setFeatures(TextList.join(req.features()));
         r.setDescription(blankToNull(req.description()));
         r.setImageUrl(blankToNull(req.imageUrl()));
         r.setLat(req.lat());

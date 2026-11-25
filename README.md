@@ -133,7 +133,7 @@ pet-finder/
 | Табела | Полиња |
 |---|---|
 | `users` | id, name, email, password_hash, phone, created_at |
-| `reports` | id, user_id, type (LOST / FOUND), species, breed, colors, size, features, description, image_url, lat, lng, address, event_date, status (ACTIVE / RESOLVED), embedding vector(1536), created_at |
+| `reports` | id, user_id, type (LOST / FOUND), name (опционално), species, breed, colors, size, features, description, image_url, lat, lng, address, event_date, status (ACTIVE / RESOLVED), embedding vector(1536), created_at |
 | `matches` | id, lost_report_id, found_report_id, score, distance_m, status (NEW / CONFIRMED / REJECTED), created_at |
 | `notifications` | id, user_id, match_id, message, is_read, created_at |
 
@@ -163,6 +163,8 @@ pet-finder/
 | PUT | `/api/notifications/read-all` | „Означи ги сите прочитани“ |
 
 **Вредности (enum):** `type` = `LOST` / `FOUND`, `species` = `DOG` / `CAT` / `OTHER`, `size` = `SMALL` / `MEDIUM` / `LARGE`, `status` = `ACTIVE` / `RESOLVED`. Во URL-то се прифаќаат и мали букви (`?species=dog`). Frontend ги преведува на македонски.
+
+**Пријава (JSON):** `name` е име на миленикот (опционално, до 50 знаци; обично само кај `LOST`, не влијае на поклопувањата). `colors` и `features` се **листи**, пр. `"colors": ["бела", "кафеава"]` (најмногу 8 бои и 15 особини), исто како во одговорот од `/api/ai/analyze`.
 
 **Грешки:** секогаш `{ status, title, detail }`; кај формите има и `errors: { поле: "порака" }`. Без token или со истечен token → `401`.
 

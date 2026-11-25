@@ -40,7 +40,8 @@ public class NotificationService {
         String distance = formatDistance(m.getDistanceM());
         int percent = (int) Math.round(m.getScore() * 100);
 
-        create(lost.getUser(), m, "Можно поклопување (" + percent + "%): Пронајдено " + speciesWord(found.getSpecies(), false)
+        String forPet = lost.getName() == null ? "" : " за " + lost.getName();
+        create(lost.getUser(), m, "Можно поклопување" + forPet + " (" + percent + "%): Пронајдено " + speciesWord(found.getSpecies(), false)
                 + " " + distance + " од вашата пријава, " + timeAgo(found.getEventDate()), lost.getId());
         create(found.getUser(), m, "Можно поклопување (" + percent + "%): Изгубено " + speciesWord(lost.getSpecies(), false)
                 + " " + distance + " од местото каде го најдовте, " + timeAgo(lost.getEventDate()), found.getId());
