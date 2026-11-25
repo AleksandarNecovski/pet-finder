@@ -146,10 +146,11 @@ pet-finder/
 | Метод | Ендпоинт | Што прави |
 |---|---|---|
 | POST | `/api/auth/register` | нов корисник |
-| POST | `/api/auth/login` | враќа JWT token |
+| POST | `/api/auth/login` | враќа `{ token, user: { id, name, email, phone } }` |
+| GET | `/api/auth/me` | најавениот корисник (по освежување на страницата) |
 | POST | `/api/ai/analyze` | прима слика, враќа AI опис (JSON) + `image_url` |
 | POST | `/api/reports` | нова пријава, потоа автоматско барање поклопувања |
-| GET | `/api/reports?lat=&lng=&radiusKm=&type=&species=` | пријави за мапата |
+| GET | `/api/reports?lat=&lng=&radiusKm=&type=&species=&from=` | активни пријави за мапата; сите параметри се опционални, `from` = датум (2026-11-01), со lat/lng секоја пријава има `distanceM` |
 | GET | `/api/reports/{id}` | детали |
 | GET | `/api/reports/mine` | пријави на најавениот корисник |
 | PUT | `/api/reports/{id}/resolve` | „Миленичето е пронајдено“ |
@@ -157,6 +158,10 @@ pet-finder/
 | PUT | `/api/matches/{id}` | потврди или одбиј поклопување |
 | GET | `/api/notifications` | известувања (frontend проверува на секои 30 s) |
 | PUT | `/api/notifications/{id}/read` | обележи прочитано |
+
+**Вредности (enum):** `type` = `LOST` / `FOUND`, `species` = `DOG` / `CAT` / `OTHER`, `size` = `SMALL` / `MEDIUM` / `LARGE`, `status` = `ACTIVE` / `RESOLVED`. Во URL-то се прифаќаат и мали букви (`?species=dog`). Frontend ги преведува на македонски.
+
+**Грешки:** секогаш `{ status, title, detail }`; кај формите има и `errors: { поле: "порака" }`. Без token или со истечен token → `401`.
 
 ---
 
@@ -252,10 +257,14 @@ git push -u origin feature/12-report-form   # Pull Request со „Closes #12“
 
 ---
 
-## 12. Стартување (кога ќе има код)
+## 12. Стартување
 
 ```bash
 docker compose up -d                         # база PostgreSQL + pgvector
-# backend: Run во IntelliJ (потребна е OPENAI_API_KEY env варијабла)
+# backend: отвори backend/ во IntelliJ (JDK 21) и Run на PetFinderApplication → http://localhost:8080
 cd frontend && npm install && npm run dev    # http://localhost:5173
 ```
+
+- Flyway ја креира базата при првото стартување, а `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје.
+- Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
+- OpenAI клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.
