@@ -1,27 +1,35 @@
+import { haversineMeters } from '../utils/distance'
+
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
 
+// Dates are relative to "now", so the "last 7 days" filter always has data to show
+const hoursAgo = (h) => {
+  const iso = new Date(Date.now() - h * 3600 * 1000).toISOString()
+  return { createdAt: iso, eventDate: iso.slice(0, 10) }
+}
+
+// Coordinates are approximate points around Skopje
 let reports = [
-  {
-    id: 1, userId: 1, type: 'LOST', species: 'dog', breed: 'Beagle',
-    colors: 'white, brown', size: 'medium', features: 'red collar',
-    description: 'Изгубено куче, бигл со црвена алка.',
-    imageUrl: null, lat: 41.9981, lng: 21.4254, address: 'Центар, Скопје',
-    eventDate: '2026-11-21', status: 'ACTIVE', createdAt: '2026-11-21T10:00:00Z',
-  },
-  {
-    id: 2, userId: 2, type: 'FOUND', species: 'dog', breed: 'Beagle',
-    colors: 'white, brown', size: 'medium', features: 'red collar',
-    description: 'Најдено куче, личи на бигл.',
-    imageUrl: null, lat: 42.0042, lng: 21.4101, address: 'Карпош, Скопје',
-    eventDate: '2026-11-22', status: 'ACTIVE', createdAt: '2026-11-22T14:30:00Z',
-  },
-  {
-    id: 3, userId: 2, type: 'LOST', species: 'cat', breed: 'European Shorthair',
-    colors: 'gray', size: 'small', features: 'green eyes',
-    description: 'Изгубена сива мачка.',
-    imageUrl: null, lat: 41.9875, lng: 21.4620, address: 'Аеродром, Скопје',
-    eventDate: '2026-11-20', status: 'ACTIVE', createdAt: '2026-11-20T08:15:00Z',
-  },
+  { id: 1, userId: 1, type: 'LOST', name: 'Charlie', species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM', features: ['red collar'],
+    description: 'Lost beagle with a red collar.', imageUrl: null, lat: 42.0005, lng: 21.412, address: 'Karpoš 2, Skopje', status: 'ACTIVE', ...hoursAgo(2) },
+  { id: 2, userId: 2, type: 'FOUND', name: null, species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM', features: ['red collar'],
+    description: 'Found dog that looks like a beagle.', imageUrl: null, lat: 42.0042, lng: 21.4101, address: 'Karpoš 1, Skopje', status: 'ACTIVE', ...hoursAgo(26) },
+  { id: 3, userId: 2, type: 'LOST', name: 'Luna', species: 'CAT', breed: 'European Shorthair', colors: ['gray'], size: 'SMALL', features: ['green eyes'],
+    description: 'Lost gray cat with green eyes.', imageUrl: null, lat: 41.979, lng: 21.464, address: 'Aerodrom, Skopje', status: 'ACTIVE', ...hoursAgo(30) },
+  { id: 4, userId: 3, type: 'FOUND', name: null, species: 'CAT', breed: 'British Shorthair', colors: ['gray'], size: 'SMALL', features: ['blue-gray fur'],
+    description: 'Found gray cat, very calm.', imageUrl: null, lat: 41.9992, lng: 21.43, address: 'Centar, Skopje', status: 'ACTIVE', ...hoursAgo(0.6) },
+  { id: 5, userId: 3, type: 'FOUND', name: null, species: 'DOG', breed: 'Labrador (yellow)', colors: ['yellow'], size: 'LARGE', features: ['no collar'],
+    description: 'Found yellow labrador, friendly.', imageUrl: null, lat: 41.98, lng: 21.46, address: 'Aerodrom, Skopje', status: 'ACTIVE', ...hoursAgo(5) },
+  { id: 6, userId: 2, type: 'LOST', name: 'Miki', species: 'CAT', breed: 'Domestic tabby', colors: ['orange'], size: 'SMALL', features: ['white paws'],
+    description: 'Lost orange cat with white paws.', imageUrl: null, lat: 42.01, lng: 21.35, address: 'Ѓорче Петров, Skopje', status: 'ACTIVE', ...hoursAgo(30) },
+  { id: 7, userId: 1, type: 'LOST', name: 'Bongo', species: 'DOG', breed: 'Mixed breed', colors: ['brown'], size: 'MEDIUM', features: ['blue collar'],
+    description: 'Lost brown dog with a blue collar.', imageUrl: null, lat: 41.957, lng: 21.445, address: 'Kisela Voda, Skopje', status: 'ACTIVE', ...hoursAgo(50) },
+  { id: 8, userId: 3, type: 'FOUND', name: null, species: 'DOG', breed: 'Siberian Husky', colors: ['gray', 'white'], size: 'LARGE', features: ['blue eyes'],
+    description: 'Found husky with blue eyes.', imageUrl: null, lat: 42.015, lng: 21.44, address: 'Čair, Skopje', status: 'ACTIVE', ...hoursAgo(75) },
+  { id: 9, userId: 2, type: 'LOST', name: 'Rex', species: 'DOG', breed: 'German Shepherd', colors: ['black', 'tan'], size: 'LARGE', features: ['limps on the left leg'],
+    description: 'Lost shepherd, limping.', imageUrl: null, lat: 42.002, lng: 21.49, address: 'Gazi Baba, Skopje', status: 'ACTIVE', ...hoursAgo(220) },
+  { id: 10, userId: 3, type: 'FOUND', name: null, species: 'OTHER', breed: 'Domestic rabbit', colors: ['white'], size: 'SMALL', features: ['long ears'],
+    description: 'Found white rabbit.', imageUrl: null, lat: 41.993, lng: 21.435, address: 'Centar, Skopje', status: 'ACTIVE', ...hoursAgo(6) },
 ]
 
 let matches = [
@@ -41,16 +49,22 @@ export const login = async (data) => {
 export const analyzeImage = async () => {
   await delay(1500) // simulates AI thinking, useful for building the loading state
   return {
-    species: 'dog', breed: 'Beagle', colors: 'white, brown', size: 'medium',
-    features: 'red collar', description: 'Куче бигл со бела и кафена боја и црвена алка.',
+    species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM',
+    features: ['red collar'], description: 'Куче бигл со бела и кафена боја и црвена алка.',
     imageUrl: null,
   }
 }
 
-export const getReports = async ({ type, species } = {}) => {
+export const getReports = async ({ lat, lng, radiusKm, type, species } = {}) => {
   await delay()
-  return reports.filter((r) => (!type || r.type === type) && (!species || r.species === species))
+  return reports.filter(
+    (r) =>
+      (!type || r.type === type) &&
+      (!species || r.species === species) &&
+      (lat == null || radiusKm == null || haversineMeters({ lat, lng }, r) <= radiusKm * 1000),
+  )
 }
+
 export const getReport = async (id) => { await delay(); return reports.find((r) => r.id === Number(id)) }
 export const getMyReports = async () => { await delay(); return reports.filter((r) => r.userId === 1) }
 export const createReport = async (data) => {

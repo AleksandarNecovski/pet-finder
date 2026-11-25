@@ -10,6 +10,7 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
 import { navItems, newReportPath } from './navItems'
+import AccountSection from './AccountSection'
 
 export default function SideNav({ compact }) {
   const navigate = useNavigate()
@@ -80,26 +81,29 @@ export default function SideNav({ compact }) {
         ))}
       </List>
 
-      {/* New report */}
-      <Box sx={{ mt: 'auto', display: 'flex', justifyContent: 'center' }}>
-        {compact ? (
-          <Tooltip title="New report" placement="right">
-            <Fab color="primary" aria-label="New report" onClick={() => navigate(newReportPath)}>
-              <AddIcon />
-            </Fab>
-          </Tooltip>
-        ) : (
-          <Button
-            fullWidth
-            variant="contained"
-            size="large"
-            startIcon={<AddIcon />}
-            onClick={() => navigate(newReportPath)}
-          >
-            New report
-          </Button>
-        )}
-      </Box>
+      {/* New report + account */}
+<Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+  {compact ? (
+    <Tooltip title="New report" placement="right">
+      <Fab color="primary" aria-label="New report" onClick={() => navigate(newReportPath)}>
+        <AddIcon />
+      </Fab>
+    </Tooltip>
+  ) : (
+    <Button
+      fullWidth
+      variant="contained"
+      size="large"
+      startIcon={<AddIcon />}
+      onClick={() => navigate(newReportPath)}
+    >
+      New report
+    </Button>
+  )}
+  <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+    <AccountSection compact={compact} />
+  </Box>
+</Box>
     </Box>
   )
 }

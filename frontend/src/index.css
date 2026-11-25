@@ -6,3 +6,24 @@ html, body, #root {
 body {
   background: #f4f5f7; /* soft gray */
 }
+
+/* Explore map: our pin markers and the popup that wraps the React card */
+.report-marker {
+  background: none;
+  border: none;
+}
+
+.report-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(22, 23, 27, 0.18);
+}
+
+.report-popup .leaflet-popup-content {
+  margin: 14px;
+}
+
+/* Leaflet adds big margins to <p>, which MUI Typography uses */
+.report-popup .leaflet-popup-content p {
+  margin: 0;
+}
