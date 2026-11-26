@@ -7,6 +7,7 @@ import MyReports from './pages/MyReports'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Landing from './pages/Landing'
+import ReportDetails from './pages/ReportDetails'
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ export default function App() {
       {/* With sidebar / bottom menu */}
       <Route element={<Layout />}>
         <Route path="/explore" element={<Explore />} />
+        <Route path="/explore" element={<Explore />} />
+        <Route path="/reports/:id" element={<ReportDetails />} />
 
         {/* Logged-in users only */}
         <Route element={<ProtectedRoute />}>
