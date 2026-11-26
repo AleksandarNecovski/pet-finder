@@ -3,10 +3,24 @@ import client from './client'
 export const register = (data) => client.post('/auth/register', data).then((r) => r.data)
 export const login = (data) => client.post('/auth/login', data).then((r) => r.data)
 
+// The free Gemini AI usually answers in 2–10 s, but sometimes needs more than the default 15 s
+const AI_TIMEOUT_MS = 60000
+
 export const analyzeImage = (file) => {
   const form = new FormData()
   form.append('image', file)
-  return client.post('/ai/analyze', form).then((r) => r.data)
+  return client.post('/ai/analyze', form, { timeout: AI_TIMEOUT_MS }).then((r) => r.data)
+}
+
+// "Regenerate": describes a photo that is already uploaded, no new upload
+export const describeImage = (imageUrl) =>
+  client.post('/ai/describe', { imageUrl }, { timeout: AI_TIMEOUT_MS }).then((r) => r.data)
+
+// Photo without AI: { imageUrl }
+export const uploadImage = (file) => {
+  const form = new FormData()
+  form.append('image', file)
+  return client.post('/images', form).then((r) => r.data)
 }
 
 export const getReports = (params) => client.get('/reports', { params }).then((r) => r.data)

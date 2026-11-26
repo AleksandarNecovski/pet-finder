@@ -1,33 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 
-export function useReport(id) {
+export function useReports({ lat, lng, radiusKm, type, species }) {
   const [reloadKey, setReloadKey] = useState(0)
-  const [result, setResult] = useState({ key: null, data: null, error: null })
-  const key = `${id}|${reloadKey}`
+  const [result, setResult] = useState({ key: null, data: [], error: null })
+
+  // Identifies the request the current result belongs to
+  const key = `${lat}|${lng}|${radiusKm}|${type}|${species}|${reloadKey}`
 
   useEffect(() => {
-    let ignore = false
+    let ignore = false // ignore answers of outdated requests
     api
-      .getReport(id)
+      .getReports({ lat, lng, radiusKm, type: type || undefined, species: species || undefined })
       .then((data) => {
         if (!ignore) setResult({ key, data, error: null })
       })
       .catch((error) => {
-        if (!ignore) setResult({ key, data: null, error })
+        if (!ignore) setResult((prev) => ({ key, data: prev.data, error }))
       })
     return () => {
       ignore = true
     }
-  }, [key, id])
+  }, [key, lat, lng, radiusKm, type, species])
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), [])
-  const current = result.key === key
 
   return {
-    report: current ? result.data : null,
-    loading: !current,
-    error: current ? result.error : null,
+    reports: result.data, // previous data stays visible while a new request loads
+    loading: result.key !== key,
+    error: result.key === key ? result.error : null,
     reload,
   }
 }

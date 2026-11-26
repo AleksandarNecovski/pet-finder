@@ -63,6 +63,16 @@ export default function NewReport() {
     try {
       const result = await api.analyzeImage(file)
       if (id !== requestId.current) return
+      // The backend answers 200 even when the AI fails: analyzed=false + message, the photo is still saved
+      if (result.analyzed === false) {
+        setField({ imageUrl: result.imageUrl ?? null })
+        setAnalysis({
+          ...IDLE_ANALYSIS,
+          status: 'error',
+          error: result.message || 'The AI could not analyze the photo. Please fill in the details manually.',
+        })
+        return
+      }
       const { values, filled } = normalizeAnalysis(result)
       // Only fields the AI actually filled in overwrite the form
       setForm((f) => ({
@@ -80,7 +90,7 @@ export default function NewReport() {
         error: getErrorMessage(err, 'The AI analysis failed. Please try again.'),
       })
     }
-  }, [])
+  }, [setField])
 
   const handleFile = (file) => {
     const problem = validateImage(file)
@@ -106,12 +116,18 @@ export default function NewReport() {
     setStep(1)
   }
 
-  // Asks the AI again, but only replaces the description (keeps the user's other edits)
+  // Asks the AI again, but only replaces the description (keeps the user's other edits).
+  // The photo is already on the server, so it's described by its URL instead of uploading it again.
   const regenerate = async () => {
     setRegenerating(true)
     setRegenError('')
     try {
-      const { values } = normalizeAnalysis(await api.analyzeImage(photo.file))
+      const result = form.imageUrl ? await api.describeImage(form.imageUrl) : await api.analyzeImage(photo.file)
+      if (result.analyzed === false) {
+        setRegenError(result.message || 'Could not regenerate the description.')
+        return
+      }
+      const { values } = normalizeAnalysis(result)
       if (values.description) setField({ description: values.description })
     } catch (err) {
       setRegenError(getErrorMessage(err, 'Could not regenerate the description.'))
@@ -132,7 +148,13 @@ export default function NewReport() {
     setPublishing(true)
     setPublishError('')
     try {
-      await api.createReport(buildPayload(form))
+      let imageUrl = form.imageUrl
+      // The AI request failed before the photo reached the server (e.g. network error): upload it now
+      if (photo && !imageUrl) {
+        imageUrl = (await api.uploadImage(photo.file)).imageUrl
+        setField({ imageUrl })
+      }
+      await api.createReport(buildPayload({ ...form, imageUrl }))
       setStep(4)
     } catch (err) {
       setPublishError(getErrorMessage(err, 'Could not publish the report. Please try again.'))
