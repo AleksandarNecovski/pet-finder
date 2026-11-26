@@ -39,7 +39,7 @@ export default function ReportDetails() {
   const [toast, setToast] = useState('')
 
   // Only the owner of a report sees and decides on its matches
-  const isOwner = !!report && isAuthenticated && report.owner?.id === user.id
+  const isOwner = !!report && isAuthenticated && report.userId === user?.id
   const matchState = useMatches(report?.id, isOwner)
 
   const notFound = error?.response?.status === 404 || (!loading && !error && !report)

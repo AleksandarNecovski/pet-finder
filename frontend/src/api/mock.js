@@ -54,15 +54,31 @@ export const login = async (data) => {
   return { token: 'mock-token', user: { id: 1, name: 'Test User', email: data.email } }
 }
 
+// Same shape as the real backend: always "200", AI failure = analyzed:false + message (the photo is kept)
+const MOCK_DESCRIPTION = {
+  analyzed: true, message: null,
+  species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM',
+  features: ['red collar', 'white spot on the chest'],
+  description: 'Куче бигл со бела и кафена боја и црвена алка.',
+}
+
 export const analyzeImage = async (file) => {
   const [imageUrl] = await Promise.all([file ? fileToDataUrl(file) : null, delay(1500)]) // 1.5 s simulates AI thinking
-  if (file?.name?.toLowerCase().includes('fail')) throw new Error('Mock AI failure')
-  return {
-    species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM',
-    features: ['red collar', 'white spot on the chest'],
-    description: 'Куче бигл со бела и кафена боја и црвена алка.',
-    imageUrl,
+  // A file with "fail" in its name simulates an AI failure
+  if (file?.name?.toLowerCase().includes('fail')) {
+    return { analyzed: false, message: 'AI не успеа да ја анализира сликата. Пополнете рачно.', imageUrl }
   }
+  return { ...MOCK_DESCRIPTION, imageUrl }
+}
+
+export const describeImage = async (imageUrl) => {
+  await delay(1500)
+  return { ...MOCK_DESCRIPTION, description: 'Бигл со бело-кафеаво крзно, црвен оков и бела дамка на градите.', imageUrl }
+}
+
+export const uploadImage = async (file) => {
+  await delay()
+  return { imageUrl: await fileToDataUrl(file) }
 }
 
 export const getReports = async ({ lat, lng, radiusKm, type, species } = {}) => {
@@ -75,7 +91,23 @@ export const getReports = async ({ lat, lng, radiusKm, type, species } = {}) => 
   )
 }
 
-export const getReport = async (id) => { await delay(); return reports.find((r) => r.id === Number(id)) }
+// Like the backend, the details include the contact of the person who posted the report
+const MOCK_USERS = {
+  1: { name: 'Test User', phone: '+389 70 000 001', email: 'test@example.com' },
+  2: { name: 'Ana Demo', phone: '+389 70 111 222', email: 'ana@example.com' },
+  3: { name: 'Marko Demo', phone: null, email: 'marko@example.com' },
+}
+export const getReport = async (id) => {
+  await delay()
+  const report = reports.find((r) => r.id === Number(id))
+  if (!report) return report
+  const loggedIn = Boolean(localStorage.getItem('token'))
+  const u = MOCK_USERS[report.userId] ?? { name: 'User', phone: null, email: null }
+  return {
+    ...report,
+    contact: { name: u.name, phone: loggedIn ? u.phone : null, email: loggedIn ? u.email : null, visible: loggedIn },
+  }
+}
 export const getMyReports = async () => { await delay(); return reports.filter((r) => r.userId === 1) }
 export const createReport = async (data) => {
   await delay()

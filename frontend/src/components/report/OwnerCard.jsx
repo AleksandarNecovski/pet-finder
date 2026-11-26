@@ -12,7 +12,8 @@ import { useAuth } from '../../auth/useAuth'
 export default function OwnerCard({ report, isOwner }) {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
-  const owner = report.owner
+  // Backend: contact = { name, phone, email, visible }; phone/email are null when not logged in
+  const owner = report.contact
   const initials = (owner?.name ?? '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   const role = report.type === 'LOST' ? 'Owner' : 'Finder'
   const hasContact = owner?.phone || owner?.email

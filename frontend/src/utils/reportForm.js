@@ -28,13 +28,27 @@ export const createEmptyForm = (type = 'LOST') => ({
 
 const cleanList = (list) => (Array.isArray(list) ? list.map((s) => String(s).trim()).filter(Boolean) : [])
 
+// The AI answers in Macedonian ("бела", "кафеава"); the quick-pick colors are English values.
+// Known colors are mapped so the right chip gets selected, unknown ones stay as they are.
+const COLOR_ALIASES = {
+  бела: 'white', бел: 'white', бело: 'white',
+  црна: 'black', црн: 'black', црно: 'black',
+  кафеава: 'brown', кафеав: 'brown', кафена: 'brown', кафен: 'brown',
+  сива: 'gray', сив: 'gray', сиво: 'gray',
+  портокалова: 'orange', портокалов: 'orange', риѓа: 'orange', рижа: 'orange',
+  жолта: 'yellow', жолт: 'yellow',
+  'светло кафеава': 'tan', светлокафеава: 'tan', беж: 'tan',
+  крем: 'cream', кремаста: 'cream',
+}
+const toColorValue = (c) => COLOR_ALIASES[c] ?? c
+
 // Turns the AI answer into form values, plus the list of fields the AI actually filled in
 export function normalizeAnalysis(result) {
   const values = {
     species: SPECIES.includes(result.species) ? result.species : '',
     breed: String(result.breed ?? '').trim(),
     size: SIZES.includes(result.size) ? result.size : '',
-    colors: cleanList(result.colors).map((c) => c.toLowerCase()),
+    colors: [...new Set(cleanList(result.colors).map((c) => toColorValue(c.toLowerCase())))],
     features: cleanList(result.features),
     description: String(result.description ?? '').trim(),
     imageUrl: result.imageUrl ?? null,

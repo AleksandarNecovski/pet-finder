@@ -83,7 +83,7 @@ function MatchSide({ report, reportId }) {
   const label =
     report.id === reportId
       ? `${reportTitle(report)} · your report`
-      : `${report.type === 'FOUND' ? 'Found' : 'Lost'} · ${report.owner?.name ?? ''}`
+      : `${report.type === 'FOUND' ? 'Found' : 'Lost'} · ${report.contact?.name ?? ''}`
   const place = report.address?.split(',')[0]
 
   return (
