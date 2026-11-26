@@ -28,6 +28,7 @@ public record ReportResponse(
         PetSize size,
         List<String> features,
         String description,
+        String notes,
         String imageUrl,
         Double lat,
         Double lng,
@@ -46,7 +47,7 @@ public record ReportResponse(
         return new ReportResponse(
                 r.getId(), r.getUser().getId(), r.getType(), r.getName(), r.getSpecies(), r.getBreed(),
                 TextList.split(r.getColors()), r.getSize(), TextList.split(r.getFeatures()),
-                r.getDescription(), r.getImageUrl(), r.getLat(), r.getLng(),
+                r.getDescription(), r.getNotes(), r.getImageUrl(), r.getLat(), r.getLng(),
                 r.getAddress(), r.getEventDate(), r.getStatus(), r.getCreatedAt(),
                 distanceM == null ? null : (double) Math.round(distanceM), contact);
     }

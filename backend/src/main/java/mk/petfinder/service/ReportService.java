@@ -130,6 +130,7 @@ public class ReportService {
         r.setSize(req.size());
         r.setFeatures(TextList.join(req.features()));
         r.setDescription(blankToNull(req.description()));
+        r.setNotes(blankToNull(req.notes()));
         r.setImageUrl(blankToNull(req.imageUrl()));
         r.setLat(req.lat());
         r.setLng(req.lng());

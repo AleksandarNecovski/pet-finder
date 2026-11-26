@@ -1,8 +1,10 @@
 package mk.petfinder.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mk.petfinder.dto.ai.AnalyzeResponse;
+import mk.petfinder.dto.ai.DescribeRequest;
 import mk.petfinder.dto.ai.PetDescription;
 import mk.petfinder.model.enums.PetSize;
 import mk.petfinder.model.enums.Species;
@@ -12,6 +14,7 @@ import mk.petfinder.service.ImageStorageService.StoredImage;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,11 +41,20 @@ public class AiController {
 
     /**
      * multipart поле „image“. Сликата секогаш се зачувува (imageUrl), па AI ја опишува.
-     * Ако AI не успее, analyzed=false и корисникот пополнува рачно; не е грешка.
+     * Секогаш 200: ако AI не успее, analyzed=false и корисникот пополнува рачно (сликата останува).
      */
     @PostMapping(value = "/analyze", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AnalyzeResponse analyze(@RequestParam("image") MultipartFile image) {
-        StoredImage stored = storage.store(image);
+        return describe(storage.store(image));
+    }
+
+    /** „Регенерирај“: повторна AI анализа на веќе качена слика, без ново качување. { "imageUrl": "/uploads/..." } */
+    @PostMapping("/describe")
+    public AnalyzeResponse describeExisting(@Valid @RequestBody DescribeRequest request) {
+        return describe(storage.load(request.imageUrl()));
+    }
+
+    private AnalyzeResponse describe(StoredImage stored) {
         if (!ai.isEnabled()) {
             return AnalyzeResponse.notAnalyzed(stored.url(), "AI анализата не е достапна. Пополнете ги полињата рачно.");
         }

@@ -148,9 +148,10 @@ pet-finder/
 | POST | `/api/auth/register` | нов корисник |
 | POST | `/api/auth/login` | враќа `{ token, user: { id, name, email, phone } }` |
 | GET | `/api/auth/me` | најавениот корисник (по освежување на страницата) |
-| POST | `/api/ai/analyze` | слика (multipart поле `image`) → `{ imageUrl, analyzed, species, breed, colors[], size, features[], summary, message }`; ако AI не успее, `analyzed: false` и се пополнува рачно |
+| POST | `/api/ai/analyze` | слика (multipart поле `image`) → **секогаш 200**: `{ imageUrl, analyzed, species, breed, colors[], size, features[], description, message }`; ако AI не успее, `analyzed: false`, сликата е сепак зачувана, а `message` објаснува |
+| POST | `/api/ai/describe` | „Регенерирај“: `{ imageUrl }` на веќе качена слика → ист одговор, без ново качување |
 | POST | `/api/images` | слика без AI („Пополни рачно“) → `{ imageUrl }`; JPG/PNG/WEBP до 8 MB |
-| POST | `/api/reports` | нова пријава (JSON, `eventDate` во ISO формат); поклопувањата се бараат во позадина |
+| POST | `/api/reports` | нова пријава (JSON); поклопувањата се бараат во позадина |
 | GET | `/api/reports?lat=&lng=&radiusKm=&type=&species=&from=` | активни пријави за мапата; сите параметри се опционални, `from` = датум (2026-11-01), со lat/lng секоја пријава има `distanceM` |
 | GET | `/api/reports/{id}` | детали |
 | GET | `/api/reports/mine` | пријави на најавениот корисник |
@@ -164,7 +165,20 @@ pet-finder/
 
 **Вредности (enum):** `type` = `LOST` / `FOUND`, `species` = `DOG` / `CAT` / `OTHER`, `size` = `SMALL` / `MEDIUM` / `LARGE`, `status` = `ACTIVE` / `RESOLVED`. Во URL-то се прифаќаат и мали букви (`?species=dog`). Frontend ги преведува на македонски.
 
-**Пријава (JSON):** `name` е име на миленикот (опционално, до 50 знаци; обично само кај `LOST`, не влијае на поклопувањата). `colors` и `features` се **листи**, пр. `"colors": ["бела", "кафеава"]` (најмногу 8 бои и 15 особини), исто како во одговорот од `/api/ai/analyze`.
+**Пријава (JSON):** `type, name, species, breed, size, colors[], features[], description, notes, imageUrl, lat, lng, address, eventDate`. Опционалните може да бидат `null`.
+
+| Поле | Правило |
+|---|---|
+| `name` | име на миленикот, до 40 знаци; обично само кај `LOST`, не влијае на поклопувањата |
+| `breed` / `address` | до 60 / 120 знаци |
+| `colors` | листа, до 8 бои по 20 знаци, пр. `["бела", "кафеава"]` |
+| `features` | листа, до 8 особини по 60 знаци |
+| `description` | до 1000 знаци (AI описот) |
+| `notes` | „Дополнителни информации“, до 500 знаци; не влијае на поклопувањата |
+| `imageUrl` | од `/api/images` или `/api/ai/analyze`, или `null` (пријава без слика е дозволена) |
+| `eventDate` | `"2026-11-26T18:30"` (време во Скопје, од `datetime-local`), или `"…Z"`, или само `"2026-11-26"` |
+
+**Слики:** при качување backend-от ги брише EXIF метаподатоците (вклучително GPS локацијата од телефонот), без да го менува квалитетот.
 
 **Грешки:** секогаш `{ status, title, detail }`; кај формите има и `errors: { поле: "порака" }`. Без token или со истечен token → `401`.
 

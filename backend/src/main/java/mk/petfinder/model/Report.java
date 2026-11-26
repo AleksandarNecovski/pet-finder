@@ -70,6 +70,10 @@ public class Report {
     @Column(columnDefinition = "text")
     private String description;
 
+    /** „Дополнителни информации“ (пр. „се плаши од гласни звуци“). Не учествува во поклопувањата. */
+    @Column(length = 500)
+    private String notes;
+
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
