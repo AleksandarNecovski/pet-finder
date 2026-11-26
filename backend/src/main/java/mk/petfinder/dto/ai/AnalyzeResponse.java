@@ -6,9 +6,10 @@ import mk.petfinder.model.enums.Species;
 import java.util.List;
 
 /**
- * Одговор на POST /api/ai/analyze.
- * imageUrl секогаш постои (сликата е зачувана). analyzed=false значи AI не успеал или не е поставен:
- * тогаш полињата се null, а message објаснува; корисникот пополнува рачно.
+ * Одговор на POST /api/ai/analyze и POST /api/ai/describe. Секогаш HTTP 200.
+ * imageUrl: сликата е зачувана (и без AI може да се користи во пријавата).
+ * analyzed=false: AI не успеал или не е поставен; полињата се null/празни, а message објаснува.
+ * description: една реченица опис (оди во полето „Опис“ во формата).
  */
 public record AnalyzeResponse(
         String imageUrl,
@@ -18,7 +19,7 @@ public record AnalyzeResponse(
         List<String> colors,
         PetSize size,
         List<String> features,
-        String summary,
+        String description,
         String message
 ) {
 

@@ -15,6 +15,7 @@ import java.util.UUID;
 
 /**
  * Ги чува сликите во локалната папка uploads/ со случајно (UUID) име.
+ * Пред зачувување ги брише EXIF/GPS метаподатоците (ImageMetadataStripper).
  * Подоцна може да се замени со Cloudinary без промени во останатиот код.
  */
 @Service
@@ -24,6 +25,11 @@ public class ImageStorageService {
             "image/jpeg", "jpg",
             "image/png", "png",
             "image/webp", "webp");
+
+    private static final Map<String, String> MIME_BY_EXT = Map.of(
+            "jpg", "image/jpeg",
+            "png", "image/png",
+            "webp", "image/webp");
 
     private final Path root;
 
@@ -54,13 +60,26 @@ public class ImageStorageService {
             if (!matchesSignature(bytes, ext)) {
                 throw ApiException.badRequest("Фајлот не е валидна слика");
             }
+            byte[] clean = ImageMetadataStripper.strip(bytes, ext);   // без GPS локација од телефонот
             String name = UUID.randomUUID() + "." + ext;
             Path target = root.resolve(name);
-            Files.write(target, bytes);
-            return new StoredImage("/uploads/" + name, target, MimeType.valueOf(contentType.toLowerCase()));
+            Files.write(target, clean);
+            return new StoredImage("/uploads/" + name, target, MimeType.valueOf(MIME_BY_EXT.get(ext)));
         } catch (IOException e) {
             throw new UncheckedIOException("Сликата не може да се зачува", e);
         }
+    }
+
+    /** Веќе качена слика по нејзиниот URL („/uploads/uuid.jpg“). 404 ако не постои. */
+    public StoredImage load(String url) {
+        String name = url == null ? "" : url.replaceFirst("^/uploads/", "");
+        Path path = root.resolve(name).normalize();
+        int dot = name.lastIndexOf('.');
+        String ext = dot < 0 ? "" : name.substring(dot + 1);
+        if (!path.startsWith(root) || !MIME_BY_EXT.containsKey(ext) || !Files.isRegularFile(path)) {
+            throw ApiException.notFound("Сликата не постои");
+        }
+        return new StoredImage("/uploads/" + name, path, MimeType.valueOf(MIME_BY_EXT.get(ext)));
     }
 
     /** Проверка на првите бајти, за да не се прифати друг фајл само со сменето име/тип. */
