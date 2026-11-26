@@ -33,17 +33,26 @@ spring:
     mapper:
       accept-case-insensitive-enums: true   # "dog" и "DOG" се исто во JSON
 
+  # AI: стандардно е Google Gemini (БЕСПЛАТЕН клуч од aistudio.google.com, без картичка).
+  # Gemini има OpenAI-компатибилен API, па се користи истиот Spring AI OpenAI клиент.
+  # За платен OpenAI наместо Gemini: AI_BASE_URL=https://api.openai.com, AI_CHAT_PATH=/v1/chat/completions,
+  # AI_EMBEDDINGS_PATH=/v1/embeddings, AI_CHAT_MODEL=gpt-4o-mini, AI_EMBEDDING_MODEL=text-embedding-3-small.
   ai:
     retry:
-      max-attempts: 2          # да не чека минути ако OpenAI не одговара
+      max-attempts: 2          # да не чека минути ако AI серверот не одговара
     openai:
-      api-key: ${OPENAI_API_KEY:not-set}   # без клуч апликацијата стартува, AI повиците враќаат грешка
+      api-key: ${AI_API_KEY:${OPENAI_API_KEY:not-set}}   # без клуч апликацијата стартува, само AI е исклучен
+      base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com}
       chat:
+        completions-path: ${AI_CHAT_PATH:/v1beta/openai/chat/completions}
         options:
-          model: gpt-4o-mini
+          model: ${AI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.2
       embedding:
+        embeddings-path: ${AI_EMBEDDINGS_PATH:/v1beta/openai/embeddings}
         options:
-          model: text-embedding-3-small    # 1536 димензии
+          model: ${AI_EMBEDDING_MODEL:gemini-embedding-001}
+          dimensions: 1536                 # колоната во базата е vector(1536)
 
 server:
   port: 8080

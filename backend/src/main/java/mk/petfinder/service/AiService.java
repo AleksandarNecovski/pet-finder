@@ -13,9 +13,9 @@ import java.util.Optional;
 
 /**
  * Двата AI повика од планот:
- * 1) describe: слика → PetDescription (vision модел gpt-4o-mini)
- * 2) embed: текст → вектор од 1536 броеви (text-embedding-3-small)
- * Без OPENAI_API_KEY сервисот е исклучен: describe фрла AiUnavailableException, embed враќа празно.
+ * 1) describe: слика → PetDescription (vision модел, стандардно бесплатниот Gemini 2.5 Flash)
+ * 2) embed: текст → вектор од 1536 броеви (стандардно gemini-embedding-001)
+ * Без клуч (AI_API_KEY) сервисот е исклучен: describe фрла AiUnavailableException, embed враќа празно.
  */
 @Slf4j
 @Service
@@ -32,6 +32,8 @@ public class AiService {
             Ако на сликата нема животно: species = OTHER, а во summary напиши дека нема миленик.
             """;
 
+    static final int EMBEDDING_DIMENSIONS = 1536;
+
     private final ChatClient chat;
     private final EmbeddingModel embeddings;
     private final boolean enabled;
@@ -43,7 +45,7 @@ public class AiService {
         this.embeddings = embeddings;
         this.enabled = apiKey != null && !apiKey.isBlank() && !"not-set".equals(apiKey);
         if (!enabled) {
-            log.warn("OPENAI_API_KEY не е поставен: AI анализата е исклучена, поклопувањата користат споредба на зборови");
+            log.warn("AI клучот не е поставен: AI анализата е исклучена, поклопувањата користат споредба на зборови");
         }
     }
 
@@ -67,16 +69,43 @@ public class AiService {
             return Optional.empty();
         }
         try {
-            return Optional.of(embeddings.embed(text));
+            return Optional.ofNullable(fitDimensions(embeddings.embed(text)));
         } catch (RuntimeException e) {
             log.warn("Embedding не успеа: {}", e.getMessage());
             return Optional.empty();
         }
     }
 
+    /**
+     * Базата чува vector(1536). Ако моделот врати подолг вектор (пр. Gemini со 3072),
+     * се земаат првите 1536 броеви и повторно се нормализира (моделите се тренирани за ова скратување).
+     * Пократок вектор не може да се зачува, па се враќа null.
+     */
+    static float[] fitDimensions(float[] v) {
+        if (v == null || v.length < EMBEDDING_DIMENSIONS) {
+            return null;
+        }
+        if (v.length == EMBEDDING_DIMENSIONS) {
+            return v;
+        }
+        float[] out = new float[EMBEDDING_DIMENSIONS];
+        double norm = 0;
+        for (int i = 0; i < EMBEDDING_DIMENSIONS; i++) {
+            out[i] = v[i];
+            norm += (double) v[i] * v[i];
+        }
+        norm = Math.sqrt(norm);
+        if (norm > 0) {
+            for (int i = 0; i < out.length; i++) {
+                out[i] = (float) (out[i] / norm);
+            }
+        }
+        return out;
+    }
+
     public static class AiUnavailableException extends RuntimeException {
         public AiUnavailableException() {
-            super("AI не е поставен (недостасува OPENAI_API_KEY)");
+            super("AI не е поставен (недостасува AI_API_KEY)");
         }
     }
 }

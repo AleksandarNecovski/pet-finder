@@ -4,8 +4,11 @@
 spring:
   ai:
     openai:
-      api-key: sk-...                 # OpenAI клучот (споделете го приватно)
+      # БЕСПЛАТЕН Google Gemini клуч (без картичка): https://aistudio.google.com/apikey → „Create API key“
+      # Клучот почнува со „AIza...“. Споделете го само приватно.
+      api-key: AIza...
 
+  # Email е опционален: ако го нема овој дел, известувањата се само во апликацијата.
   mail:
     host: smtp.gmail.com
     port: 587
