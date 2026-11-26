@@ -13,7 +13,7 @@ import java.util.Optional;
 
 /**
  * Двата AI повика од планот:
- * 1) describe: слика → PetDescription (vision модел, стандардно бесплатниот Gemini 2.5 Flash)
+ * 1) describe: слика → PetDescription (vision модел, стандардно бесплатниот Gemini Flash-Lite)
  * 2) embed: текст → вектор од 1536 броеви (стандардно gemini-embedding-001)
  * Без клуч (AI_API_KEY) сервисот е исклучен: describe фрла AiUnavailableException, embed враќа празно.
  */

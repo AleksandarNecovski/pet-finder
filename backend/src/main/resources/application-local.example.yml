@@ -5,8 +5,8 @@ spring:
   ai:
     openai:
       # БЕСПЛАТЕН Google Gemini клуч (без картичка): https://aistudio.google.com/apikey → „Create API key“
-      # Клучот почнува со „AIza...“. Споделете го само приватно.
-      api-key: AIza...
+      # Клучот почнува со „AQ.“ или „AIza“. Споделете го само приватно.
+      api-key: AQ...
 
   # Email е опционален: ако го нема овој дел, известувањата се само во апликацијата.
   mail:
