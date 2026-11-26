@@ -62,7 +62,7 @@
 |---|---|
 | Backend | Java 21, Spring Boot 3 (Maven) |
 | Spring модули | Web, Data JPA, Security + JWT, Validation, Mail, Flyway, Lombok |
-| AI | Spring AI + **Google Gemini, бесплатно** (`gemini-2.5-flash` за слика → опис, `gemini-embedding-001` за вектори). Може да се префрли на OpenAI само со поставки. |
+| AI | Spring AI + **Google Gemini, бесплатно** (`gemini-flash-lite-latest` за слика → опис, `gemini-embedding-001` за вектори). Може да се префрли на OpenAI само со поставки. |
 | База | PostgreSQL 16 + pgvector (во Docker) |
 | Frontend | React + Vite (JavaScript) |
 | UI | MUI (Material UI) со сопствена тема |
@@ -289,4 +289,4 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 - Flyway ја креира базата при првото стартување, а `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје.
 - Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
 - **Swagger UI** (пробување на целото API во прелистувач): http://localhost:8080/swagger-ui.html. Прво `POST /api/auth/login` → копирај го `token` → копче **Authorize** → залепи го.
-- **AI клуч (бесплатен, без картичка):** на https://aistudio.google.com/apikey → „Create API key“ (почнува со `AIza`). Клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.
+- **AI клуч (бесплатен, без картичка):** на https://aistudio.google.com/apikey → „Create API key“ (почнува со `AQ.` или `AIza`). Клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.

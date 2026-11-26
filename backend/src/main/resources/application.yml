@@ -46,7 +46,7 @@ spring:
       chat:
         completions-path: ${AI_CHAT_PATH:/v1beta/openai/chat/completions}
         options:
-          model: ${AI_CHAT_MODEL:gemini-2.5-flash}
+          model: ${AI_CHAT_MODEL:gemini-flash-lite-latest}
           temperature: 0.2
       embedding:
         embeddings-path: ${AI_EMBEDDINGS_PATH:/v1beta/openai/embeddings}

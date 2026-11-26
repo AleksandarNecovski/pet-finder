@@ -13,7 +13,7 @@
 |---|---|---|
 | Клиент | React 18 + Vite, MUI v6, React Router, Axios, react-leaflet | UI, мапа, форми, auth-token, polling за известувања |
 | API | Java 21, Spring Boot 3 (Web, Security+JWT, Validation, Data JPA, Mail, Flyway) | REST `/api/**`, бизнис логика, upload на слики |
-| AI | Spring AI (OpenAI starter, OpenAI-компатибилен API на Google Gemini, бесплатно): `gemini-2.5-flash` (vision), `gemini-embedding-001` (1536) | слика → JSON опис; опис → вектор |
+| AI | Spring AI (OpenAI starter, OpenAI-компатибилен API на Google Gemini, бесплатно): `gemini-flash-lite-latest` (vision), `gemini-embedding-001` (1536) | слика → JSON опис; опис → вектор |
 | Податоци | PostgreSQL 16 + pgvector (Docker) | 4 табели, косинусна сличност `<=>`, Haversine во SQL |
 | Фајлови | локална папка `uploads/` → (подоцна Cloudinary) | слики, сервирани на `/uploads/**` |
 | Email | Spring Mail (SMTP) | порака за можно поклопување |
