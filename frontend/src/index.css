@@ -3,9 +3,7 @@ html, body, #root {
   margin: 0;
 }
 
-body {
-  background: #f4f5f7; /* soft gray */
-}
+/* The page background comes from the MUI theme (CssBaseline), so it follows light/dark mode */
 
 /* Explore map: our pin markers and the popup that wraps the React card */
 .report-marker {
@@ -16,7 +14,7 @@ body {
 .report-popup .leaflet-popup-content-wrapper {
   padding: 0;
   border-radius: 16px;
-  box-shadow: 0 8px 28px rgba(22, 23, 27, 0.18);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
 }
 
 .report-popup .leaflet-popup-content {

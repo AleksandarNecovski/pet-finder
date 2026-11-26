@@ -1,10 +1,12 @@
+import { t } from '../i18n/i18n'
+
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_DISTANCE_M = 5000
 const MAX_DAYS = 30
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n))
 
-export const formatDays = (d) => (d === 0 ? 'same day' : d === 1 ? '1 day' : `${d} days`)
+export const formatDays = (d) => (d === 0 ? t('time.sameDay') : t('time.days', { count: d }))
 
 /**
  * Splits the score into its three parts, using the README formula:

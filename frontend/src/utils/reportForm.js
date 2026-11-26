@@ -1,4 +1,5 @@
 import { SIZES, SPECIES } from './constants'
+import { t } from '../i18n/i18n'
 
 export const MAX_NOTES = 500
 export const MAX_FEATURES = 8
@@ -61,11 +62,11 @@ export function normalizeAnalysis(result) {
 
 export function validateDetails(form) {
   const errors = {}
-  if (!form.species) errors.species = 'Choose a species'
-  if (!form.size) errors.size = 'Choose a size'
-  if (form.colors.length === 0) errors.colors = 'Pick at least one color'
-  if (!form.eventDate) errors.eventDate = 'Enter the date and time'
-  else if (new Date(form.eventDate) > new Date()) errors.eventDate = 'The date cannot be in the future'
+  if (!form.species) errors.species = t('form.errors.species')
+  if (!form.size) errors.size = t('form.errors.size')
+  if (form.colors.length === 0) errors.colors = t('form.errors.colors')
+  if (!form.eventDate) errors.eventDate = t('form.errors.eventDate')
+  else if (new Date(form.eventDate) > new Date()) errors.eventDate = t('form.errors.future')
   return errors
 }
 

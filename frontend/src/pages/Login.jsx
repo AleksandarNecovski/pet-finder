@@ -9,9 +9,11 @@ import Typography from '@mui/material/Typography'
 import AuthLayout from '../auth/AuthLayout'
 import { useAuth } from '../auth/useAuth'
 import { isEmail, getErrorMessage } from '../utils/validation'
+import { useT } from '../i18n/languageContext'
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth()
+  const { t } = useT()
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from
@@ -28,8 +30,8 @@ export default function Login() {
 
   const validate = () => {
     const next = {}
-    if (!isEmail(form.email)) next.email = 'Enter a valid email address'
-    if (!form.password) next.password = 'Enter your password'
+    if (!isEmail(form.email)) next.email = t('auth.errors.email')
+    if (!form.password) next.password = t('auth.errors.password')
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -43,32 +45,32 @@ export default function Login() {
       await login(form)
       navigate(redirectTo, { replace: true })
     } catch (err) {
-      setServerError(getErrorMessage(err, 'Wrong email or password'))
+      setServerError(getErrorMessage(err, t('auth.errors.wrongLogin')))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <AuthLayout title="Log in" subtitle="Welcome back! Log in to report or find a pet.">
+    <AuthLayout title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
       <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {serverError && <Alert severity="error">{serverError}</Alert>}
         <TextField
-          label="Email" name="email" type="email" autoComplete="email"
+          label={t('auth.email')} name="email" type="email" autoComplete="email"
           value={form.email} onChange={handleChange}
           error={!!errors.email} helperText={errors.email} fullWidth
         />
         <TextField
-          label="Password" name="password" type="password" autoComplete="current-password"
+          label={t('auth.password')} name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={handleChange}
           error={!!errors.password} helperText={errors.password} fullWidth
         />
         <Button type="submit" variant="contained" size="large" disabled={loading}>
-          {loading ? 'Logging in…' : 'Log in'}
+          {loading ? t('auth.loggingIn') : t('common.logIn')}
         </Button>
-        <Typography variant="body2" color="text.secondary" textAlign="center">
-          Don&apos;t have an account?{' '}
-          <Link component={RouterLink} to="/register" fontWeight={600}>Register</Link>
+        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+          {t('auth.noAccount')}{' '}
+          <Link component={RouterLink} to="/register" fontWeight={600}>{t('common.register')}</Link>
         </Typography>
       </Box>
     </AuthLayout>

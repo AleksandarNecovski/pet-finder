@@ -11,9 +11,12 @@ import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
 import { navItems, newReportPath } from './navItems'
 import AccountSection from './AccountSection'
+import PreferenceToggles from './PreferenceToggles'
+import { useT } from '../i18n/languageContext'
 
 export default function SideNav({ compact }) {
   const navigate = useNavigate()
+  const { t } = useT()
 
   return (
     <Box
@@ -52,7 +55,7 @@ export default function SideNav({ compact }) {
       {/* Links */}
       <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
         {navItems.map((item) => (
-          <Tooltip key={item.to} title={compact ? item.label : ''} placement="right">
+          <Tooltip key={item.to} title={compact ? t(item.labelKey) : ''} placement="right">
             <ListItemButton
               component={NavLink}
               to={item.to}
@@ -74,36 +77,37 @@ export default function SideNav({ compact }) {
                 {item.icon}
               </ListItemIcon>
               {!compact && (
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: 600 }} />
+                <ListItemText primary={t(item.labelKey)} slotProps={{ primary: { fontWeight: 600 } }} />
               )}
             </ListItemButton>
           </Tooltip>
         ))}
       </List>
 
-      {/* New report + account */}
-<Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-  {compact ? (
-    <Tooltip title="New report" placement="right">
-      <Fab color="primary" aria-label="New report" onClick={() => navigate(newReportPath)}>
-        <AddIcon />
-      </Fab>
-    </Tooltip>
-  ) : (
-    <Button
-      fullWidth
-      variant="contained"
-      size="large"
-      startIcon={<AddIcon />}
-      onClick={() => navigate(newReportPath)}
-    >
-      New report
-    </Button>
-  )}
-  <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-    <AccountSection compact={compact} />
-  </Box>
-</Box>
+      {/* New report, settings and account */}
+      <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+        {compact ? (
+          <Tooltip title={t('nav.newReport')} placement="right">
+            <Fab color="primary" aria-label={t('nav.newReport')} onClick={() => navigate(newReportPath)}>
+              <AddIcon />
+            </Fab>
+          </Tooltip>
+        ) : (
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            startIcon={<AddIcon />}
+            onClick={() => navigate(newReportPath)}
+          >
+            {t('nav.newReport')}
+          </Button>
+        )}
+        <PreferenceToggles vertical={compact} placement="right" />
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+          <AccountSection compact={compact} />
+        </Box>
+      </Box>
     </Box>
   )
 }

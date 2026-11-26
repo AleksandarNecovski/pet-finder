@@ -15,7 +15,9 @@ import AiLabel from '../ai/AiLabel'
 import StepActions from '../common/StepActions'
 import { COLOR_OPTIONS, SIZES, SPECIES } from '../../utils/constants'
 import { MAX_FEATURES, MAX_NOTES, toLocalInputValue } from '../../utils/reportForm'
-import { capitalize } from '../../utils/reports'
+import { colorLabel, sizeLabel, speciesLabel } from '../../utils/reports'
+
+import { useT } from '../../i18n/languageContext'
 
 // Light purple look for fields the AI filled in
 const aiTint = {
@@ -36,6 +38,7 @@ function Field({ label, ai, sx, children }) {
 
 function FeaturesField({ features, onChange }) {
   const [draft, setDraft] = useState('')
+  const { t } = useT()
 
   const add = () => {
     const value = draft.trim()
@@ -74,14 +77,14 @@ function FeaturesField({ features, onChange }) {
         }}
         onBlur={add}
         disabled={features.length >= MAX_FEATURES}
-        placeholder="Add a feature, e.g. white spot on the chest"
+        placeholder={t('form.featurePlaceholder')}
         helperText={`${features.length} / ${MAX_FEATURES}`}
         slotProps={{
-          htmlInput: { 'aria-label': 'Add a distinctive feature', maxLength: 60 },
+          htmlInput: { 'aria-label': t('form.featureLabel'), maxLength: 60 },
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <Button size="small" onClick={add} disabled={!draft.trim()}>Add</Button>
+                <Button size="small" onClick={add} disabled={!draft.trim()}>{t('common.add')}</Button>
               </InputAdornment>
             ),
           },
@@ -92,6 +95,7 @@ function FeaturesField({ features, onChange }) {
 }
 
 export default function ReportDetailsForm({ form, aiFields, errors, onChange, onBack, onNext }) {
+  const { t } = useT()
   const isLost = form.type === 'LOST'
   const isAi = (key) => aiFields.includes(key)
   const tint = (key) => (isAi(key) ? aiTint : undefined)
@@ -99,7 +103,7 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
   // Colors from the AI that are not in the quick-pick list still show up as chips
   const extraColors = form.colors
     .filter((c) => !COLOR_OPTIONS.some((o) => o.value === c))
-    .map((c) => ({ value: c, label: capitalize(c), hex: null }))
+    .map((c) => ({ value: c, hex: null }))
   const colorOptions = [...COLOR_OPTIONS, ...extraColors]
 
   const toggleColor = (value) =>
@@ -112,18 +116,16 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
         <Box>
           <Typography variant="h5" component="h2" fontWeight={700}>
-            {aiFields.length ? 'What AI recognized' : 'Pet details'}
+            {aiFields.length ? t('form.aiTitle') : t('form.manualTitle')}
           </Typography>
           <Typography color="text.secondary">
-            {aiFields.length
-              ? 'Check the fields marked with ✨ and correct them if needed.'
-              : 'Fill in what you know about the pet.'}
+            {aiFields.length ? t('form.aiText') : t('form.manualText')}
           </Typography>
         </Box>
         {aiFields.length > 0 && (
           <Chip
             icon={<AutoAwesomeIcon />}
-            label={`${aiFields.length} ${aiFields.length === 1 ? 'field' : 'fields'} filled`}
+            label={t('form.filled', { count: aiFields.length })}
             sx={{ bgcolor: 'rgba(124,92,255,0.12)', color: 'ai.main', '& .MuiChip-icon': { color: 'ai.main' } }}
           />
         )}
@@ -137,7 +139,7 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
           mt: 3,
         }}
       >
-        <Field label="Species" ai={isAi('species')}>
+        <Field label={t('form.species')} ai={isAi('species')}>
           <TextField
             select
             fullWidth
@@ -147,70 +149,70 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
             helperText={errors.species}
             sx={tint('species')}
             slotProps={{
-              htmlInput: { 'aria-label': 'Species' },
+              htmlInput: { 'aria-label': t('form.species') },
               select: {
                 displayEmpty: true,
                 renderValue: (v) =>
-                  v ? capitalize(v) : <Typography component="span" color="text.secondary">Choose a species</Typography>,
+                  v ? speciesLabel(v) : <Typography component="span" color="text.secondary">{t('form.chooseSpecies')}</Typography>,
               },
             }}
           >
             {SPECIES.map((s) => (
-              <MenuItem key={s} value={s}>{capitalize(s)}</MenuItem>
+              <MenuItem key={s} value={s}>{speciesLabel(s)}</MenuItem>
             ))}
           </TextField>
         </Field>
 
-        <Field label="Breed" ai={isAi('breed')}>
+        <Field label={t('form.breed')} ai={isAi('breed')}>
           <TextField
             fullWidth
             value={form.breed}
             onChange={(e) => onChange({ breed: e.target.value })}
-            placeholder="e.g. Beagle"
+            placeholder={t('form.breedPlaceholder')}
             sx={tint('breed')}
-            slotProps={{ htmlInput: { 'aria-label': 'Breed', maxLength: 60 } }}
+            slotProps={{ htmlInput: { 'aria-label': t('form.breed'), maxLength: 60 } }}
           />
         </Field>
 
-        <Field label="Size" ai={isAi('size')} sx={{ gridColumn: { sm: isLost ? 'auto' : '1 / -1' } }}>
+        <Field label={t('form.size')} ai={isAi('size')} sx={{ gridColumn: { sm: isLost ? 'auto' : '1 / -1' } }}>
           <ToggleButtonGroup
             exclusive
             fullWidth
             value={form.size}
             onChange={(_, value) => value && onChange({ size: value })}
-            aria-label="Size"
+            aria-label={t('form.size')}
             sx={{
               '& .MuiToggleButton-root': { minHeight: 48, textTransform: 'none', fontWeight: 600 },
               ...(isAi('size') && { bgcolor: 'rgba(124,92,255,0.06)' }),
             }}
           >
             {SIZES.map((s) => (
-              <ToggleButton key={s} value={s}>{capitalize(s)}</ToggleButton>
+              <ToggleButton key={s} value={s}>{sizeLabel(s)}</ToggleButton>
             ))}
           </ToggleButtonGroup>
           {errors.size && <FormHelperText error>{errors.size}</FormHelperText>}
         </Field>
 
         {isLost && (
-          <Field label="Pet's name (optional)">
+          <Field label={t('form.name')}>
             <TextField
               fullWidth
               value={form.name}
               onChange={(e) => onChange({ name: e.target.value })}
-              placeholder="e.g. Charlie"
-              slotProps={{ htmlInput: { 'aria-label': "Pet's name", maxLength: 40 } }}
+              placeholder={t('form.namePlaceholder')}
+              slotProps={{ htmlInput: { 'aria-label': t('form.nameLabel'), maxLength: 40 } }}
             />
           </Field>
         )}
 
-        <Field label="Colors" ai={isAi('colors')}>
-          <Box role="group" aria-label="Colors" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        <Field label={t('form.colors')} ai={isAi('colors')}>
+          <Box role="group" aria-label={t('form.colors')} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {colorOptions.map((o) => {
               const selected = form.colors.includes(o.value)
               return (
                 <Chip
                   key={o.value}
-                  label={o.label}
+                  label={colorLabel(o.value)}
                   clickable
                   variant="outlined"
                   aria-pressed={selected}
@@ -235,7 +237,7 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
           {errors.colors && <FormHelperText error>{errors.colors}</FormHelperText>}
         </Field>
 
-        <Field label={isLost ? 'When was it lost?' : 'When was it found?'}>
+        <Field label={isLost ? t('form.whenLost') : t('form.whenFound')}>
           <TextField
             fullWidth
             type="datetime-local"
@@ -243,32 +245,32 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
             onChange={(e) => onChange({ eventDate: e.target.value })}
             error={!!errors.eventDate}
             helperText={errors.eventDate}
-            slotProps={{ htmlInput: { 'aria-label': isLost ? 'Date and time lost' : 'Date and time found', max: toLocalInputValue() } }}
+            slotProps={{ htmlInput: { 'aria-label': isLost ? t('form.dateLost') : t('form.dateFound'), max: toLocalInputValue() } }}
           />
         </Field>
 
-        <Field label="Distinctive features" ai={isAi('features')} sx={{ gridColumn: { sm: '1 / -1' } }}>
+        <Field label={t('form.features')} ai={isAi('features')} sx={{ gridColumn: { sm: '1 / -1' } }}>
           <FeaturesField features={form.features} onChange={(features) => onChange({ features })} />
         </Field>
 
-        <Field label="Additional information (optional)" sx={{ gridColumn: { sm: '1 / -1' } }}>
+        <Field label={t('form.notes')} sx={{ gridColumn: { sm: '1 / -1' } }}>
           <TextField
             multiline
             minRows={3}
             fullWidth
             value={form.notes}
             onChange={(e) => onChange({ notes: e.target.value.slice(0, MAX_NOTES) })}
-            placeholder="e.g. Scared of loud noises, responds to its name. Last seen near the parking lot…"
+            placeholder={t('form.notesPlaceholder')}
             helperText={`${form.notes.length} / ${MAX_NOTES}`}
             slotProps={{
-              htmlInput: { 'aria-label': 'Additional information', maxLength: MAX_NOTES },
+              htmlInput: { 'aria-label': t('form.notesLabel'), maxLength: MAX_NOTES },
               formHelperText: { sx: { textAlign: 'right' } },
             }}
           />
         </Field>
       </Box>
 
-      <StepActions onBack={onBack} onNext={onNext} nextLabel="Continue to location →" />
+      <StepActions onBack={onBack} onNext={onNext} nextLabel={t('form.continueToLocation')} />
     </Paper>
   )
 }

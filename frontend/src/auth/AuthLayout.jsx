@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
+import PreferenceToggles from '../layout/PreferenceToggles'
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
@@ -13,8 +14,12 @@ export default function AuthLayout({ title, subtitle, children }) {
         alignItems: 'center',
         justifyContent: 'center',
         p: 2,
+        position: 'relative',
       }}
     >
+      <Box sx={{ position: 'absolute', top: 8, right: 8 }}>
+        <PreferenceToggles />
+      </Box>
       <Box
         component={RouterLink}
         to="/"

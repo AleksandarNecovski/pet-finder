@@ -23,15 +23,18 @@ import { formatShortDate } from '../../utils/time'
 import { getErrorMessage } from '../../utils/validation'
 import { api } from '../../api'
 
+import { useT } from '../../i18n/languageContext'
+
 const BLUE = '#2F80ED'
 
 function ScoreRing({ value }) {
+  const { t } = useT()
   const pct = Math.round(value * 100)
   const size = { xs: 76, sm: 92 }
   return (
     <Box
       role="img"
-      aria-label={`${pct}% match`}
+      aria-label={t('matches.percentMatch', { pct })}
       sx={{
         position: 'relative', width: size, height: size, borderRadius: '50%',
         bgcolor: 'background.paper', boxShadow: 3,
@@ -52,7 +55,7 @@ function ScoreRing({ value }) {
         {pct}%
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ position: 'relative', fontSize: 10 }}>
-        match
+        {t('matches.match')}
       </Typography>
     </Box>
   )
@@ -80,10 +83,11 @@ function ScoreBar({ label, value, color }) {
 }
 
 function MatchSide({ report, reportId }) {
+  const { t } = useT()
   const label =
     report.id === reportId
-      ? `${reportTitle(report)} · your report`
-      : `${report.type === 'FOUND' ? 'Found' : 'Lost'} · ${report.contact?.name ?? ''}`
+      ? t('matches.yourReport', { title: reportTitle(report) })
+      : `${t(`type.${report.type}`)} · ${report.contact?.name ?? ''}`
   const place = report.address?.split(',')[0]
 
   return (
@@ -106,6 +110,7 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
   const [index, setIndex] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const { t } = useT()
 
   const visible = matches.filter((m) => m.status !== 'REJECTED').sort((a, b) => b.score - a.score)
   const position = Math.min(index, Math.max(visible.length - 1, 0))
@@ -124,7 +129,7 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
       await api.updateMatch(current.id, status)
       onStatusChange(current.id, status)
     } catch (err) {
-      setError(getErrorMessage(err, 'Something went wrong. Please try again.'))
+      setError(getErrorMessage(err, t('common.genericError')))
     } finally {
       setBusy(false)
     }
@@ -134,11 +139,11 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
   if (loading) {
     body = <Skeleton variant="rounded" height={280} />
   } else if (loadError) {
-    body = <Alert severity="error">Could not load the matches.</Alert>
+    body = <Alert severity="error">{t('matches.loadError')}</Alert>
   } else if (!current) {
     body = (
       <Typography color="text.secondary">
-        No possible matches yet. We&apos;ll notify you as soon as we find one.
+        {t('matches.none')}
       </Typography>
     )
   } else {
@@ -164,18 +169,18 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
         </Box>
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mt: 2 }}>
-          <ScoreBar label="Description and look (AI)" value={parts.description} color="#7C5CFF" />
-          <ScoreBar label={`Distance · ${formatDistance(current.distanceM)}`} value={parts.distance} color={BLUE} />
-          <ScoreBar label={`Time · ${formatDays(parts.days)}`} value={parts.time} color="#1F9D61" />
+          <ScoreBar label={t('matches.scoreLook')} value={parts.description} color="ai.main" />
+          <ScoreBar label={t('matches.scoreDistance', { distance: formatDistance(current.distanceM) })} value={parts.distance} color={BLUE} />
+          <ScoreBar label={t('matches.scoreTime', { days: formatDays(parts.days) })} value={parts.time} color="#1F9D61" />
         </Box>
 
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 
         {current.status === 'CONFIRMED' ? (
           <Box sx={{ mt: 2 }}>
-            <Alert severity="success" sx={{ mb: 1.5 }}>You confirmed this match.</Alert>
+            <Alert severity="success" sx={{ mb: 1.5 }}>{t('matches.confirmed')}</Alert>
             <Button component={RouterLink} to={`/reports/${other.id}`} variant="contained" color="success" fullWidth>
-              Open contact details
+              {t('matches.openContact')}
             </Button>
           </Box>
         ) : (
@@ -188,7 +193,7 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
               onClick={() => decide('REJECTED')}
               sx={{ flex: '1 1 130px' }}
             >
-              Not a match
+              {t('matches.notMatch')}
             </Button>
             <Button
               variant="contained"
@@ -199,7 +204,7 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
               startIcon={busy ? <CircularProgress size={18} color="inherit" /> : <CheckIcon />}
               sx={{ flex: '1 1 170px' }}
             >
-              Confirm and contact
+              {t('matches.confirm')}
             </Button>
           </Box>
         )}
@@ -211,20 +216,20 @@ export default function MatchesCard({ matches, loading, loadError, reportId, onS
     <Paper sx={{ p: { xs: 2, sm: 3 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
         <AutoAwesomeIcon sx={{ color: 'ai.main' }} />
-        <Typography variant="h6" component="h2" fontWeight={700}>Possible matches</Typography>
+        <Typography variant="h6" component="h2" fontWeight={700}>{t('matches.title')}</Typography>
         {newCount > 0 && (
-          <Chip size="small" label={`${newCount} new`} sx={{ bgcolor: 'ai.main', color: '#fff' }} />
+          <Chip size="small" label={t('matches.newCount', { count: newCount })} sx={{ bgcolor: 'ai.main', color: '#fff' }} />
         )}
         {visible.length > 1 && (
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center' }}>
-            <IconButton aria-label="Previous match" disabled={position === 0} onClick={() => goTo(position - 1)}>
+            <IconButton aria-label={t('matches.previous')} disabled={position === 0} onClick={() => goTo(position - 1)}>
               <ChevronLeftIcon />
             </IconButton>
             <Typography variant="body2" color="text.secondary" fontWeight={600} aria-live="polite">
               {position + 1} / {visible.length}
             </Typography>
             <IconButton
-              aria-label="Next match"
+              aria-label={t('matches.next')}
               disabled={position === visible.length - 1}
               onClick={() => goTo(position + 1)}
             >

@@ -10,23 +10,26 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import CloseIcon from '@mui/icons-material/Close'
 import RefreshIcon from '@mui/icons-material/Refresh'
 
+import { useT } from '../../i18n/languageContext'
+
 export default function PhotoPanel({
   photo, aiActive, aiSeconds, description, onDescriptionChange,
   onRemove, onRegenerate, regenerating, regenError,
 }) {
+  const { t } = useT()
   return (
     <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={{ position: 'relative' }}>
         <Box
           component="img"
           src={photo.previewUrl}
-          alt="Photo of the pet"
+          alt={t('photo.alt')}
           sx={{ display: 'block', width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3, bgcolor: 'action.hover' }}
         />
         {aiActive && aiSeconds != null && (
           <Chip
             icon={<AutoAwesomeIcon />}
-            label={`AI analysis complete · ${aiSeconds.toFixed(1)} s`}
+            label={t('photo.analysisDone', { seconds: aiSeconds.toFixed(1) })}
             sx={{
               position: 'absolute', top: 12, left: 12, maxWidth: 'calc(100% - 72px)',
               bgcolor: 'background.paper', color: 'ai.main', '& .MuiChip-icon': { color: 'ai.main' },
@@ -34,7 +37,7 @@ export default function PhotoPanel({
           />
         )}
         <IconButton
-          aria-label="Remove photo"
+          aria-label={t('photo.remove')}
           onClick={onRemove}
           sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'background.paper', '&:hover': { bgcolor: 'background.paper' } }}
         >
@@ -46,7 +49,7 @@ export default function PhotoPanel({
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: aiActive ? 'ai.main' : 'text.primary' }}>
             {aiActive && <AutoAwesomeIcon fontSize="small" />}
-            <Typography fontWeight={700}>{aiActive ? 'AI description' : 'Description'}</Typography>
+            <Typography fontWeight={700}>{aiActive ? t('photo.aiDescription') : t('photo.description')}</Typography>
           </Box>
           {aiActive && (
             <Button
@@ -56,7 +59,7 @@ export default function PhotoPanel({
               startIcon={regenerating ? <CircularProgress size={16} /> : <RefreshIcon />}
               sx={{ color: 'ai.main' }}
             >
-              Regenerate
+              {t('photo.regenerate')}
             </Button>
           )}
         </Box>
@@ -68,12 +71,12 @@ export default function PhotoPanel({
           fullWidth
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          placeholder="Describe the pet in a sentence or two"
-          slotProps={{ htmlInput: { 'aria-label': 'Description', maxLength: 1000 } }}
+          placeholder={t('photo.descriptionPlaceholder')}
+          slotProps={{ htmlInput: { 'aria-label': t('photo.description'), maxLength: 1000 } }}
           sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'background.paper' } }}
         />
         <Typography variant="caption" color={regenError ? 'error' : 'text.secondary'} sx={{ display: 'block', mt: 1 }}>
-          {regenError || 'You can edit the text freely.'}
+          {regenError || t('photo.editFreely')}
         </Typography>
       </Box>
     </Paper>

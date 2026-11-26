@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import Box from '@mui/material/Box'
-import { capitalize } from '../../utils/reports'
+import { speciesLabel } from '../../utils/reports'
 
 const EMOJI = { DOG: '🐶', CAT: '🐱' }
-const TINT = { DOG: '#FDE6DA', CAT: '#E6E8F5' }
 
 
 export default function PetAvatar({ report, size = 88 }) {
   const [failed, setFailed] = useState(false)
   const species = report.species
-  const label = [capitalize(report.species), report.breed].filter(Boolean).join(', ')
+  const label = [speciesLabel(report.species), report.breed].filter(Boolean).join(', ')
 
   if (report.imageUrl && !failed) {
     return (
@@ -36,7 +35,7 @@ export default function PetAvatar({ report, size = 88 }) {
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: size * 0.5,
-        bgcolor: TINT[species] ?? '#EEF0F3',
+        bgcolor: `petTint.${EMOJI[species] ? species : 'OTHER'}`, // from the theme, differs in dark mode
       }}
     >
       {EMOJI[species] ?? '🐾'}

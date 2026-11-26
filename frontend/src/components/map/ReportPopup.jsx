@@ -10,8 +10,11 @@ import StatusChip from '../report/StatusChip'
 import { reportTitle } from '../../utils/reports'
 import { timeAgo } from '../../utils/time'
 
+import { useT } from '../../i18n/languageContext'
+
 export default function ReportPopup({ report, onClose, onViewDetails }) {
   const [copied, setCopied] = useState(false)
+  const { t } = useT()
 
   const handleShare = async () => {
     const url = `${window.location.origin}/reports/${report.id}`
@@ -39,7 +42,7 @@ export default function ReportPopup({ report, onClose, onViewDetails }) {
             <StatusChip type={report.type} />
             <IconButton
               size="small"
-              aria-label="Close"
+              aria-label={t('common.close')}
               onClick={onClose}
               sx={{ minWidth: 32, minHeight: 32, mr: -0.5 }}
             >
@@ -57,10 +60,10 @@ export default function ReportPopup({ report, onClose, onViewDetails }) {
 
       <Box sx={{ display: 'flex', gap: 1, mt: 1.5 }}>
         <Button fullWidth variant="contained" color="secondary" onClick={() => onViewDetails(report.id)}>
-          View details
+          {t('map.viewDetails')}
         </Button>
         <Button fullWidth variant="outlined" color="secondary" startIcon={<ShareOutlinedIcon />} onClick={handleShare}>
-          {copied ? 'Link copied' : 'Share'}
+          {copied ? t('common.linkCopied') : t('common.share')}
         </Button>
       </Box>
     </Box>

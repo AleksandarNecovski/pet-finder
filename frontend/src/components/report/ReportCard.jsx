@@ -7,9 +7,11 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined'
 import PetAvatar from './PetAvatar'
 import StatusChip from './StatusChip'
-import { capitalize, reportTitle } from '../../utils/reports'
+import { reportTitle, speciesLabel } from '../../utils/reports'
 import { formatDistance } from '../../utils/distance'
 import { timeAgo } from '../../utils/time'
+
+import { useT } from '../../i18n/languageContext'
 
 function Meta({ icon, children }) {
   return (
@@ -24,6 +26,7 @@ function Meta({ icon, children }) {
 
 export default function ReportCard({ report, selected, onSelect }) {
   const ref = useRef(null)
+  useT() // re-render when the language changes (time ago, species)
 
   // When the pin is clicked on the map, bring its card into view
   useEffect(() => {
@@ -49,7 +52,7 @@ export default function ReportCard({ report, selected, onSelect }) {
             <Box sx={{ minWidth: 0 }}>
               <Typography fontWeight={700} noWrap>{reportTitle(report)}</Typography>
               <Typography variant="body2" color="text.secondary" noWrap>
-                {report.breed || capitalize(report.species)}
+                {report.breed || speciesLabel(report.species)}
               </Typography>
             </Box>
             <StatusChip type={report.type} />

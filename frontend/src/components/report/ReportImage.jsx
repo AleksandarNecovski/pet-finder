@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import Box from '@mui/material/Box'
-import { capitalize } from '../../utils/reports'
+import { speciesLabel } from '../../utils/reports'
 
 const EMOJI = { DOG: '🐶', CAT: '🐱' }
-const TINT = { DOG: '#FDE6DA', CAT: '#E6E8F5' }
 
 // Use key={report.id} where this is rendered, so a failed image doesn't carry over
 export default function ReportImage({ report }) {
   const [failed, setFailed] = useState(false)
-  const label = [capitalize(report.species), report.breed].filter(Boolean).join(', ')
+  const label = [speciesLabel(report.species), report.breed].filter(Boolean).join(', ')
 
   if (report.imageUrl && !failed) {
     return (
@@ -33,7 +32,7 @@ export default function ReportImage({ report }) {
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: 'clamp(48px, 10vw, 110px)',
-        bgcolor: TINT[report.species] ?? '#EEF0F3',
+        bgcolor: `petTint.${EMOJI[report.species] ? report.species : 'OTHER'}`, // from the theme, differs in dark mode
       }}
     >
       {EMOJI[report.species] ?? '🐾'}
