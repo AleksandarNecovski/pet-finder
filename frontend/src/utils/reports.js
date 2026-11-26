@@ -37,3 +37,10 @@ export function prepareReports(reports, { origin, days, query, sort }) {
         : (a, b) => a.distanceM - b.distanceM,
     )
 }
+
+// "dog · beagle · white, brown · medium · red collar": the text the AI matching is based on
+export const buildSummary = (r) =>
+  [r.species, r.breed, r.colors?.join(', '), r.size, r.features?.join(', ')]
+    .filter(Boolean)
+    .map((s) => String(s).toLowerCase())
+    .join(' · ')

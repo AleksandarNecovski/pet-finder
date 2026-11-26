@@ -2,6 +2,14 @@ import { haversineMeters } from '../utils/distance'
 
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const fileToDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+
 // Dates are relative to "now", so the "last 7 days" filter always has data to show
 const hoursAgo = (h) => {
   const iso = new Date(Date.now() - h * 3600 * 1000).toISOString()
@@ -46,12 +54,14 @@ export const login = async (data) => {
   return { token: 'mock-token', user: { id: 1, name: 'Test User', email: data.email } }
 }
 
-export const analyzeImage = async () => {
-  await delay(1500) // simulates AI thinking, useful for building the loading state
+export const analyzeImage = async (file) => {
+  const [imageUrl] = await Promise.all([file ? fileToDataUrl(file) : null, delay(1500)]) // 1.5 s simulates AI thinking
+  if (file?.name?.toLowerCase().includes('fail')) throw new Error('Mock AI failure')
   return {
     species: 'DOG', breed: 'Beagle', colors: ['white', 'brown'], size: 'MEDIUM',
-    features: ['red collar'], description: 'Куче бигл со бела и кафена боја и црвена алка.',
-    imageUrl: null,
+    features: ['red collar', 'white spot on the chest'],
+    description: 'Куче бигл со бела и кафена боја и црвена алка.',
+    imageUrl,
   }
 }
 

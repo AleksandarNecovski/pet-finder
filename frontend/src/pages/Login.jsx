@@ -14,7 +14,8 @@ export default function Login() {
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = location.state?.from?.pathname || '/explore'
+  const from = location.state?.from
+  const redirectTo = from ? `${from.pathname}${from.search}` : '/explore'
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
