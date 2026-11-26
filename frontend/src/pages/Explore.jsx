@@ -21,6 +21,7 @@ import { SKOPJE } from '../utils/constants'
 import { prepareReports } from '../utils/reports'
 
 import { useT } from '../i18n/languageContext'
+import { HeaderToggles } from '../layout/PreferenceToggles'
 
 const DEFAULT_FILTERS = { type: '', species: '', radiusKm: 5, days: 7 }
 
@@ -123,6 +124,7 @@ export default function Explore() {
         </Box>
       )}
       {search}
+      <HeaderToggles />
       {/* Step 9: the notification bell goes here */}
     </Box>
   )

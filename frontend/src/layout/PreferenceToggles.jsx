@@ -7,7 +7,16 @@ import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined'
 import { useColorMode } from '../theme/colorModeContext'
 import { useT } from '../i18n/languageContext'
 
-// Light/dark and МК/EN switches, used in the sidebar, the landing page and the login pages
+// The switches at the top right of a page header. Hidden on phones: there they are in the "More" menu.
+export function HeaderToggles() {
+  return (
+    <Box sx={{ display: { xs: 'none', sm: 'flex' }, ml: 'auto', flexShrink: 0 }}>
+      <PreferenceToggles />
+    </Box>
+  )
+}
+
+// Light/dark and МК/EN switches: page headers, the landing page and the login pages
 export default function PreferenceToggles({ vertical = false, placement = 'bottom' }) {
   const { mode, toggleMode } = useColorMode()
   const { t, lang, setLang } = useT()

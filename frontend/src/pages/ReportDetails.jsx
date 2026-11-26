@@ -24,6 +24,7 @@ import { shareReport } from '../utils/share'
 import { timeAgo } from '../utils/time'
 
 import { useT } from '../i18n/languageContext'
+import { HeaderToggles } from '../layout/PreferenceToggles'
 
 // Position of a block, which can differ between mobile and desktop
 function Slot({ order, children }) {
@@ -153,6 +154,7 @@ export default function ReportDetails() {
           <Typography variant="h5" component="h1" fontWeight={700} noWrap>{title}</Typography>
           {subtitle && <Typography variant="body2" color="text.secondary" noWrap>{subtitle}</Typography>}
         </Box>
+        <HeaderToggles />
         {report && (
           <IconButton
             aria-label={t('common.share')}
