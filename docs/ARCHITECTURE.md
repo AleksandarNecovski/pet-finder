@@ -13,7 +13,7 @@
 |---|---|---|
 | Клиент | React 18 + Vite, MUI v6, React Router, Axios, react-leaflet | UI, мапа, форми, auth-token, polling за известувања |
 | API | Java 21, Spring Boot 3 (Web, Security+JWT, Validation, Data JPA, Mail, Flyway) | REST `/api/**`, бизнис логика, upload на слики |
-| AI | Spring AI (OpenAI starter): `gpt-4o-mini` (vision), `text-embedding-3-small` (1536) | слика → JSON опис; опис → вектор |
+| AI | Spring AI (OpenAI starter, OpenAI-компатибилен API на Google Gemini, бесплатно): `gemini-2.5-flash` (vision), `gemini-embedding-001` (1536) | слика → JSON опис; опис → вектор |
 | Податоци | PostgreSQL 16 + pgvector (Docker) | 4 табели, косинусна сличност `<=>`, Haversine во SQL |
 | Фајлови | локална папка `uploads/` → (подоцна Cloudinary) | слики, сервирани на `/uploads/**` |
 | Email | Spring Mail (SMTP) | порака за можно поклопување |
@@ -150,11 +150,11 @@ users ─┐ 1
 ```
 Frontend              ReportController   ReportService     AiService      MatchingService     NotificationService
    │ POST /api/ai/analyze (слика)
-   │──────────────────────────────────────────────────────▶ describe() ──▶ OpenAI vision
+   │──────────────────────────────────────────────────────▶ describe() ──▶ Gemini vision
    │◀──────────── PetDescription + image_url ─────────────│
    │ (корисникот поправа поле)
    │ POST /api/reports ─▶ create() ─────▶ save()
-   │                                       ├─ embed("куче, бигл, …") ──▶ OpenAI embeddings
+   │                                       ├─ embed("куче, бигл, …") ──▶ Gemini embeddings
    │                                       └─ findMatches(report) ───▶ SQL: спротивен тип, ист вид,
    │                                                                        ACTIVE, 30 дена, ORDER BY <=>
    │                                                                   score = 0.6·sim + 0.25·(1−d/5000) + 0.15·(1−days/30)

@@ -62,7 +62,7 @@
 |---|---|
 | Backend | Java 21, Spring Boot 3 (Maven) |
 | Spring модули | Web, Data JPA, Security + JWT, Validation, Mail, Flyway, Lombok |
-| AI | Spring AI + OpenAI (`gpt-4o-mini` за слика → опис, `text-embedding-3-small` за вектори) |
+| AI | Spring AI + **Google Gemini, бесплатно** (`gemini-2.5-flash` за слика → опис, `gemini-embedding-001` за вектори). Може да се префрли на OpenAI само со поставки. |
 | База | PostgreSQL 16 + pgvector (во Docker) |
 | Frontend | React + Vite (JavaScript) |
 | UI | MUI (Material UI) со сопствена тема |
@@ -199,7 +199,7 @@ score = 0.6 · сличност_на_опис + 0.25 · (1 − растојан�
 
 Ако **score ≥ 0.70**, се запишува поклопување и се праќа известување до двајцата корисници (во апликацијата + email).
 
-**Без OpenAI клуч** апликацијата и понатаму работи: AI анализата враќа `analyzed: false`, а наместо векторска сличност се користи едноставна споредба на зборови (раса, бои, особини, големина). Така поклопувањата можат да се тестираат и без трошок. Ако email не е поставен, пораката само се запишува во логот.
+**Без AI клуч** апликацијата и понатаму работи: AI анализата враќа `analyzed: false`, а наместо векторска сличност се користи едноставна споредба на зборови (раса, бои, особини, големина). Така поклопувањата можат да се тестираат и без трошок. Ако email не е поставен, пораката само се запишува во логот.
 Пример порака: *„Можно поклопување: Најдено куче 1.2 km од вас пред 1 ден“*.
 Прагот и тежините се почетни и ќе се подесат по тестирање со вистински слики.
 
@@ -235,7 +235,7 @@ score = 0.6 · сличност_на_опис + 0.25 · (1 − растојан�
 
 ## 9. Безбедност
 
-- **Тајните клучеви никогаш не одат на GitHub:** OpenAI клучот, лозинката за email и JWT secret се чуваат во environment variables или во `application-local.yml` (во `.gitignore`). Клучевите се споделуваат приватно, не преку репото.
+- **Тајните клучеви никогаш не одат на GitHub:** AI (Gemini) клучот, лозинката за email и JWT secret се чуваат во environment variables или во `application-local.yml` (во `.gitignore`). Клучевите се споделуваат приватно, не преку репото.
 - Телефонот и email-от на сопственикот се гледаат **само за најавени** корисници.
 - Само сопственикот може да ја означи пријавата „пронајдено“ или да потврди поклопување.
 - Слики: само JPG / PNG / WEBP, до 8 MB, со случајно (UUID) име.
@@ -289,4 +289,4 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 - Flyway ја креира базата при првото стартување, а `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје.
 - Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
 - **Swagger UI** (пробување на целото API во прелистувач): http://localhost:8080/swagger-ui.html. Прво `POST /api/auth/login` → копирај го `token` → копче **Authorize** → залепи го.
-- OpenAI клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.
+- **AI клуч (бесплатен, без картичка):** на https://aistudio.google.com/apikey → „Create API key“ (почнува со `AIza`). Клучот и email поставките: копирај `backend/src/main/resources/application-local.example.yml` во `application-local.yml`. Без клуч backend-от работи, само AI нема.

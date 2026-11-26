@@ -9,7 +9,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * По зачувување на нова пријава (по commit, во позадина, за POST да врати веднаш):
- * 1) AI вектор од описот (ако има OpenAI клуч), 2) барање поклопувања.
+ * 1) AI вектор од описот (ако има AI клуч), 2) барање поклопувања.
  */
 @Slf4j
 @Component
