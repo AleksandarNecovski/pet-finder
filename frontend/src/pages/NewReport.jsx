@@ -21,6 +21,7 @@ import { validateImage } from '../utils/image'
 import { buildPayload, createEmptyForm, normalizeAnalysis, validateDetails } from '../utils/reportForm'
 import { getErrorMessage } from '../utils/validation'
 import { useT } from '../i18n/languageContext'
+import { HeaderToggles } from '../layout/PreferenceToggles'
 import { t as tr } from '../i18n/i18n' // for callbacks, so they don't depend on the hook
 
 const IDLE_ANALYSIS = { status: 'idle', error: '', seconds: null, filled: [] }
@@ -178,6 +179,7 @@ export default function NewReport() {
           <ArrowBackIcon />
         </IconButton>
         <Typography variant="h5" component="h1" fontWeight={700}>{t('newReport.title')}</Typography>
+        <HeaderToggles />
       </Box>
 
       {step < 4 && (

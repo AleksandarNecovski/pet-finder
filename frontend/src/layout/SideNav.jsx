@@ -11,7 +11,6 @@ import Typography from '@mui/material/Typography'
 import AddIcon from '@mui/icons-material/Add'
 import { navItems, newReportPath } from './navItems'
 import AccountSection from './AccountSection'
-import PreferenceToggles from './PreferenceToggles'
 import { useT } from '../i18n/languageContext'
 
 export default function SideNav({ compact }) {
@@ -84,7 +83,7 @@ export default function SideNav({ compact }) {
         ))}
       </List>
 
-      {/* New report, settings and account */}
+      {/* New report and account (theme/language are at the top right of each page) */}
       <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
         {compact ? (
           <Tooltip title={t('nav.newReport')} placement="right">
@@ -103,7 +102,6 @@ export default function SideNav({ compact }) {
             {t('nav.newReport')}
           </Button>
         )}
-        <PreferenceToggles vertical={compact} placement="right" />
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
           <AccountSection compact={compact} />
         </Box>
