@@ -81,7 +81,8 @@
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
-        <!-- AI: слика → опис, опис → вектор -->
+        <!-- AI (слика → опис, опис → вектор): Google Gemini, бесплатно, преку неговиот
+             OpenAI-компатибилен API. Затоа зависноста е „openai“, иако не се користи OpenAI. -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-model-openai</artifactId>
