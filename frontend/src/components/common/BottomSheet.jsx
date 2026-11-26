@@ -3,8 +3,11 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 
+import { useT } from '../../i18n/languageContext'
+
 // Tap the handle to slide the list up or down
 export default function BottomSheet({ open, onToggle, title, children }) {
+  const { t } = useT()
   return (
     <Paper
       elevation={8}
@@ -20,7 +23,7 @@ export default function BottomSheet({ open, onToggle, title, children }) {
       <ButtonBase
         onClick={onToggle}
         aria-expanded={open}
-        aria-label={open ? 'Collapse the list' : 'Expand the list'}
+        aria-label={open ? t('list.collapse') : t('list.expand')}
         sx={{ display: 'block', width: '100%', pt: 1, pb: 1.5, flexShrink: 0 }}
       >
         <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: 'divider', mx: 'auto', mb: 1 }} />

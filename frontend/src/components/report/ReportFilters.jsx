@@ -8,22 +8,21 @@ import Typography from '@mui/material/Typography'
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 
+import { useT } from '../../i18n/languageContext'
+
+// labelKey is translated with t() when drawn
 const TYPE_OPTIONS = [
-  { value: '', label: 'All' },
-  { value: 'LOST', label: 'Lost', dot: 'lost.main' },
-  { value: 'FOUND', label: 'Found', dot: 'found.main' },
+  { value: '', labelKey: 'filters.all' },
+  { value: 'LOST', labelKey: 'type.LOST', dot: 'lost.main' },
+  { value: 'FOUND', labelKey: 'type.FOUND', dot: 'found.main' },
 ]
-const SPECIES_OPTIONS = [
-  { value: 'DOG', label: 'Dog' },
-  { value: 'CAT', label: 'Cat' },
-  { value: 'OTHER', label: 'Other' },
-]
+const SPECIES_OPTIONS = ['DOG', 'CAT', 'OTHER']
 const RADIUS_OPTIONS = [1, 2, 5, 10, 20]
 const DAYS_OPTIONS = [
-  { value: 3, label: 'Last 3 days' },
-  { value: 7, label: 'Last 7 days' },
-  { value: 30, label: 'Last 30 days' },
-  { value: 0, label: 'Any time' },
+  { value: 3, labelKey: 'filters.days3' },
+  { value: 7, labelKey: 'filters.days7' },
+  { value: 30, labelKey: 'filters.days30' },
+  { value: 0, labelKey: 'filters.anyTime' },
 ]
 
 const controlHeight = { xs: 44, md: 40 } // 44 px touch targets on mobile
@@ -37,10 +36,11 @@ const selectSx = {
 }
 
 export default function ReportFilters({ filters, onChange, resultCount }) {
+  const { t } = useT()
   return (
     <Box
       role="group"
-      aria-label="Filters"
+      aria-label={t('filters.label')}
       sx={{
         display: 'flex',
         alignItems: 'center',
@@ -55,7 +55,7 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
       {/* Lost / Found / All */}
       <Box
         role="group"
-        aria-label="Report type"
+        aria-label={t('filters.reportType')}
         sx={{
           display: 'inline-flex', gap: 0.5, p: 0.5, borderRadius: 99,
           bgcolor: 'background.paper', border: 1, borderColor: 'divider',
@@ -65,7 +65,7 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
           const selected = filters.type === opt.value
           return (
             <ButtonBase
-              key={opt.label}
+              key={opt.labelKey}
               onClick={() => onChange({ type: opt.value })}
               aria-pressed={selected}
               sx={{
@@ -73,23 +73,23 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
                 display: 'flex', alignItems: 'center', gap: 1,
                 px: 2, minHeight: { xs: 44, md: 36 }, borderRadius: 99,
                 bgcolor: selected ? 'secondary.main' : 'transparent',
-                color: selected ? '#fff' : 'text.primary',
+                color: selected ? 'secondary.contrastText' : 'text.primary',
               }}
             >
               {opt.dot && <Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: opt.dot }} />}
-              {opt.label}
+              {t(opt.labelKey)}
             </ButtonBase>
           )
         })}
       </Box>
 
       {/* Species (click again to clear) */}
-      {SPECIES_OPTIONS.map(({ value, label }) => {
+      {SPECIES_OPTIONS.map((value) => {
         const selected = filters.species === value
         return (
           <Chip
             key={value}
-            label={label}
+            label={t(`species.${value}`)}
             clickable
             variant="outlined"
             aria-pressed={selected}
@@ -108,8 +108,8 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
         size="small"
         value={filters.radiusKm}
         onChange={(e) => onChange({ radiusKm: e.target.value })}
-        inputProps={{ 'aria-label': 'Search radius' }}
-        renderValue={(v) => `Radius: ${v} km`}
+        inputProps={{ 'aria-label': t('filters.radiusLabel') }}
+        renderValue={(v) => t('filters.radius', { km: v })}
         startAdornment={<InputAdornment position="start"><PlaceOutlinedIcon fontSize="small" /></InputAdornment>}
         sx={selectSx}
       >
@@ -122,13 +122,13 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
         size="small"
         value={filters.days}
         onChange={(e) => onChange({ days: e.target.value })}
-        inputProps={{ 'aria-label': 'Time range' }}
-        renderValue={(v) => DAYS_OPTIONS.find((o) => o.value === v)?.label}
+        inputProps={{ 'aria-label': t('filters.timeRange') }}
+        renderValue={(v) => t(DAYS_OPTIONS.find((o) => o.value === v)?.labelKey)}
         startAdornment={<InputAdornment position="start"><CalendarTodayOutlinedIcon fontSize="small" /></InputAdornment>}
         sx={selectSx}
       >
         {DAYS_OPTIONS.map((o) => (
-          <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
+          <MenuItem key={o.value} value={o.value}>{t(o.labelKey)}</MenuItem>
         ))}
       </Select>
 
@@ -138,7 +138,7 @@ export default function ReportFilters({ filters, onChange, resultCount }) {
         fontWeight={600}
         sx={{ ml: 'auto', display: { xs: 'none', md: 'block' }, whiteSpace: 'nowrap' }}
       >
-        {resultCount} {resultCount === 1 ? 'result' : 'results'}
+        {t('filters.results', { count: resultCount })}
       </Typography>
     </Box>
   )

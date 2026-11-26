@@ -9,9 +9,11 @@ import Typography from '@mui/material/Typography'
 import AuthLayout from '../auth/AuthLayout'
 import { useAuth } from '../auth/useAuth'
 import { isEmail, getErrorMessage } from '../utils/validation'
+import { useT } from '../i18n/languageContext'
 
 export default function Register() {
   const { register, isAuthenticated } = useAuth()
+  const { t } = useT()
   const navigate = useNavigate()
 
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' })
@@ -25,10 +27,10 @@ export default function Register() {
 
   const validate = () => {
     const next = {}
-    if (form.name.trim().length < 2) next.name = 'Enter your name'
-    if (!isEmail(form.email)) next.email = 'Enter a valid email address'
-    if (!/^\+?[0-9\s-]{8,15}$/.test(form.phone)) next.phone = 'Enter a valid phone number'
-    if (form.password.length < 8) next.password = 'At least 8 characters'
+    if (form.name.trim().length < 2) next.name = t('auth.errors.name')
+    if (!isEmail(form.email)) next.email = t('auth.errors.email')
+    if (!/^\+?[0-9\s-]{8,15}$/.test(form.phone)) next.phone = t('auth.errors.phone')
+    if (form.password.length < 8) next.password = t('auth.errors.passwordLength')
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -42,42 +44,42 @@ export default function Register() {
       await register(form)
       navigate('/explore', { replace: true })
     } catch (err) {
-      setServerError(getErrorMessage(err, 'Registration failed. Please try again.'))
+      setServerError(getErrorMessage(err, t('auth.errors.registerFailed')))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <AuthLayout title="Create an account" subtitle="Your phone number is shown only to logged-in users.">
+    <AuthLayout title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')}>
       <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {serverError && <Alert severity="error">{serverError}</Alert>}
         <TextField
-          label="Name" name="name" autoComplete="name"
+          label={t('auth.name')} name="name" autoComplete="name"
           value={form.name} onChange={handleChange}
           error={!!errors.name} helperText={errors.name} fullWidth
         />
         <TextField
-          label="Email" name="email" type="email" autoComplete="email"
+          label={t('auth.email')} name="email" type="email" autoComplete="email"
           value={form.email} onChange={handleChange}
           error={!!errors.email} helperText={errors.email} fullWidth
         />
         <TextField
-          label="Phone" name="phone" type="tel" autoComplete="tel"
+          label={t('auth.phone')} name="phone" type="tel" autoComplete="tel"
           value={form.phone} onChange={handleChange}
           error={!!errors.phone} helperText={errors.phone} fullWidth
         />
         <TextField
-          label="Password" name="password" type="password" autoComplete="new-password"
+          label={t('auth.password')} name="password" type="password" autoComplete="new-password"
           value={form.password} onChange={handleChange}
           error={!!errors.password} helperText={errors.password} fullWidth
         />
         <Button type="submit" variant="contained" size="large" disabled={loading}>
-          {loading ? 'Creating account…' : 'Register'}
+          {loading ? t('auth.creatingAccount') : t('common.register')}
         </Button>
-        <Typography variant="body2" color="text.secondary" textAlign="center">
-          Already have an account?{' '}
-          <Link component={RouterLink} to="/login" fontWeight={600}>Log in</Link>
+        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+          {t('auth.haveAccount')}{' '}
+          <Link component={RouterLink} to="/login" fontWeight={600}>{t('common.logIn')}</Link>
         </Typography>
       </Box>
     </AuthLayout>

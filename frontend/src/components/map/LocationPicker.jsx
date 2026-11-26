@@ -11,6 +11,8 @@ import { getReportIcon } from './reportIcon'
 import { useGeolocation } from '../../hooks/useGeolocation'
 import { SKOPJE } from '../../utils/constants'
 
+import { useT } from '../../i18n/languageContext'
+
 function ClickHandler({ onPick }) {
   useMapEvents({ click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) })
   return null
@@ -28,6 +30,7 @@ function FlyTo({ target }) {
 // onChange receives a partial update: { lat, lng } or { address }
 export default function LocationPicker({ type, lat, lng, address, onChange }) {
   const geo = useGeolocation()
+  const { t } = useT()
   const [focus, setFocus] = useState(null)
   const hasPin = lat != null && lng != null
 
@@ -53,7 +56,7 @@ export default function LocationPicker({ type, lat, lng, address, onChange }) {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>
         <Typography color="text.secondary">
-          {hasPin ? 'Drag the pin to fine-tune the position.' : 'Tap the map to place the pin.'}
+          {hasPin ? t('location.dragPin') : t('location.tapMap')}
         </Typography>
         <Button
           variant="outlined"
@@ -62,7 +65,7 @@ export default function LocationPicker({ type, lat, lng, address, onChange }) {
           disabled={geo.loading}
           startIcon={geo.loading ? <CircularProgress size={18} /> : <MyLocationIcon />}
         >
-          Use my location
+          {t('location.useMyLocation')}
         </Button>
       </Box>
 
@@ -92,8 +95,8 @@ export default function LocationPicker({ type, lat, lng, address, onChange }) {
       </Box>
 
       <TextField
-        label="Address or landmark (optional)"
-        placeholder="e.g. Near the park in Karpoš 2"
+        label={t('location.address')}
+        placeholder={t('location.addressPlaceholder')}
         value={address}
         onChange={(e) => onChange({ address: e.target.value })}
         fullWidth

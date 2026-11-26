@@ -1,18 +1,21 @@
 import Chip from '@mui/material/Chip'
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord'
 
+import { useT } from '../../i18n/languageContext'
+
 const CONFIG = {
-  LOST: { label: 'LOST', color: 'lost.main' },
-  FOUND: { label: 'FOUND', color: 'found.main' },
+  LOST: { labelKey: 'type.chipLOST', color: 'lost.main' },
+  FOUND: { labelKey: 'type.chipFOUND', color: 'found.main' },
 }
 
 // Always shows text, not just color (accessibility)
 export default function StatusChip({ type }) {
-  const { label, color } = CONFIG[type]
+  const { t } = useT()
+  const { labelKey, color } = CONFIG[type]
   return (
     <Chip
       size="small"
-      label={label}
+      label={t(labelKey)}
       icon={<FiberManualRecordIcon sx={{ fontSize: 10 }} />}
       sx={{
         bgcolor: color,

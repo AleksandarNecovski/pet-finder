@@ -5,22 +5,25 @@ import Typography from '@mui/material/Typography'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import PetAvatar from './PetAvatar'
 import StatusChip from './StatusChip'
-import { capitalize, reportTitle } from '../../utils/reports'
+import { colorLabel, reportTitle, sizeLabel, speciesLabel } from '../../utils/reports'
 import { formatDateTime } from '../../utils/time'
 
+import { useT } from '../../i18n/languageContext'
+
 export default function ReportReview({ form, photoUrl }) {
+  const { t } = useT()
   const isLost = form.type === 'LOST'
   const report = { ...form, name: isLost ? form.name : null, imageUrl: photoUrl }
 
   const rows = [
-    ['Species', [capitalize(form.species), form.breed].filter(Boolean).join(' · ')],
-    ['Size', capitalize(form.size)],
-    ['Colors', form.colors.map(capitalize).join(', ')],
-    ['Features', form.features.join(', ')],
-    [isLost ? 'Lost on' : 'Found on', formatDateTime(form.eventDate)],
-    ['Location', form.address || `${form.lat.toFixed(5)}, ${form.lng.toFixed(5)}`],
-    ['Description', form.description],
-    ['Notes', form.notes],
+    [t('review.species'), [speciesLabel(form.species), form.breed].filter(Boolean).join(' · ')],
+    [t('review.size'), sizeLabel(form.size)],
+    [t('review.colors'), form.colors.map(colorLabel).join(', ')],
+    [t('review.features'), form.features.join(', ')],
+    [isLost ? t('review.lostOn') : t('review.foundOn'), formatDateTime(form.eventDate)],
+    [t('review.location'), form.address || `${form.lat.toFixed(5)}, ${form.lng.toFixed(5)}`],
+    [t('review.description'), form.description],
+    [t('review.notes'), form.notes],
   ].filter(([, value]) => value)
 
   return (
@@ -51,8 +54,7 @@ export default function ReportReview({ form, photoUrl }) {
         icon={<AutoAwesomeIcon fontSize="inherit" />}
         sx={{ mt: 3, bgcolor: 'rgba(124,92,255,0.08)', color: 'text.primary', '& .MuiAlert-icon': { color: 'ai.main' } }}
       >
-        After you publish, we automatically search for matching reports within 5 km from the last 30 days.
-        If we find a likely match, you&apos;ll be notified in the app and by email.
+        {t('review.info')}
       </Alert>
     </>
   )

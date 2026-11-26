@@ -16,6 +16,8 @@ import ReportPopup from './ReportPopup'
 import { getReportIcon, PIN_HEIGHT } from './reportIcon'
 import { haversineMeters } from '../../utils/distance'
 
+import { useT } from '../../i18n/languageContext'
+
 function LegendItem({ color, label }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -30,6 +32,7 @@ export default function ReportMap({
   onSelect, onSearchArea, onLocate, locating = false, onViewDetails, compact = false,
 }) {
   const [map, setMap] = useState(null)
+  const { t } = useT()
   const [mapCenter, setMapCenter] = useState(center) // where the user has dragged the map to
 
   const selected = reports.find((r) => r.id === selectedId) ?? null
@@ -132,7 +135,7 @@ export default function ReportMap({
             position={[r.lat, r.lng]}
             icon={getReportIcon(r.type, r.id === selectedId)}
             zIndexOffset={r.id === selectedId ? 1000 : 0}
-            title={`${r.type === 'LOST' ? 'Lost' : 'Found'} ${r.species.toLowerCase()}`}
+            title={t('type.markerTitle', { type: t(`type.${r.type}`), species: t(`species.${r.species}`).toLowerCase() })}
             eventHandlers={{ click: () => onSelect(r.id) }}
           />
         ))}
@@ -167,18 +170,18 @@ export default function ReportMap({
             boxShadow: 3, whiteSpace: 'nowrap', '&:hover': { bgcolor: 'background.paper' },
           }}
         >
-          Search this area
+          {t('map.searchArea')}
         </Button>
       )}
 
       <Box sx={{ position: 'absolute', top: 16, right: 16, zIndex: 1000, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Paper sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column' }}>
-          <IconButton aria-label="Zoom in" onClick={() => map?.zoomIn()}><AddIcon /></IconButton>
+          <IconButton aria-label={t('map.zoomIn')} onClick={() => map?.zoomIn()}><AddIcon /></IconButton>
           <Divider />
-          <IconButton aria-label="Zoom out" onClick={() => map?.zoomOut()}><RemoveIcon /></IconButton>
+          <IconButton aria-label={t('map.zoomOut')} onClick={() => map?.zoomOut()}><RemoveIcon /></IconButton>
         </Paper>
         <Paper sx={{ borderRadius: '50%' }}>
-          <IconButton aria-label="Use my location" onClick={onLocate} disabled={locating}>
+          <IconButton aria-label={t('map.myLocation')} onClick={onLocate} disabled={locating}>
             {locating ? <CircularProgress size={20} /> : <MyLocationIcon />}
           </IconButton>
         </Paper>
@@ -191,8 +194,8 @@ export default function ReportMap({
             display: 'flex', gap: 2, px: 2, py: 1, borderRadius: 99,
           }}
         >
-          <LegendItem color="lost.main" label={`Lost (${lostCount})`} />
-          <LegendItem color="found.main" label={`Found (${foundCount})`} />
+          <LegendItem color="lost.main" label={t('map.legendLost', { count: lostCount })} />
+          <LegendItem color="found.main" label={t('map.legendFound', { count: foundCount })} />
         </Paper>
       )}
     </Box>

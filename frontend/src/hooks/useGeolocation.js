@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { t } from '../i18n/i18n'
 
 export function useGeolocation() {
   const [state, setState] = useState({ position: null, loading: false, error: '' })
@@ -8,7 +9,7 @@ export function useGeolocation() {
     () =>
       new Promise((resolve) => {
         if (!navigator.geolocation) {
-          setState((s) => ({ ...s, error: 'Your browser does not support geolocation.' }))
+          setState((s) => ({ ...s, error: t('location.errors.unsupported') }))
           resolve(null)
           return
         }
@@ -20,7 +21,7 @@ export function useGeolocation() {
             resolve(position)
           },
           () => {
-            setState((s) => ({ ...s, loading: false, error: 'Could not get your location. Check the browser permission.' }))
+            setState((s) => ({ ...s, loading: false, error: t('location.errors.denied') }))
             resolve(null)
           },
           { enableHighAccuracy: true, timeout: 10000 },

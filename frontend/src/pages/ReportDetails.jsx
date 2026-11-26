@@ -23,6 +23,8 @@ import { reportTitle } from '../utils/reports'
 import { shareReport } from '../utils/share'
 import { timeAgo } from '../utils/time'
 
+import { useT } from '../i18n/languageContext'
+
 // Position of a block, which can differ between mobile and desktop
 function Slot({ order, children }) {
   return <Box sx={{ order, minWidth: 0 }}>{children}</Box>
@@ -37,6 +39,7 @@ export default function ReportDetails() {
   const { user, isAuthenticated } = useAuth()
   const { report, loading, error, reload } = useReport(id)
   const [toast, setToast] = useState('')
+  const { t } = useT()
 
   // Only the owner of a report sees and decides on its matches
   const isOwner = !!report && isAuthenticated && report.userId === user?.id
@@ -48,13 +51,13 @@ export default function ReportDetails() {
   const goBack = () => (location.key !== 'default' ? navigate(-1) : navigate('/explore'))
 
   const handleShare = async () => {
-    if ((await shareReport(report)) === 'copied') setToast('Link copied')
+    if ((await shareReport(report)) === 'copied') setToast(t('common.linkCopied'))
   }
 
-  const title = report ? `${reportTitle(report)}${report.breed ? ` · ${report.breed}` : ''}` : 'Report'
+  const title = report ? `${reportTitle(report)}${report.breed ? ` · ${report.breed}` : ''}` : t('details.report')
   const subtitle = report
     ? [
-        report.type === 'LOST' ? 'Lost' : 'Found',
+        t(`type.${report.type}`),
         report.address?.split(',')[0],
         timeAgo(report.createdAt),
       ].filter(Boolean).join(' · ')
@@ -72,22 +75,22 @@ export default function ReportDetails() {
     content = (
       <Paper sx={{ p: 4, textAlign: 'center', maxWidth: 480, mx: 'auto' }}>
         <Typography sx={{ fontSize: 40 }}>🐾</Typography>
-        <Typography variant="h6" fontWeight={700}>Report not found</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>It may have been removed.</Typography>
-        <Button component={RouterLink} to="/explore" variant="contained">Back to Explore</Button>
+        <Typography variant="h6" fontWeight={700}>{t('details.notFoundTitle')}</Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>{t('details.notFoundText')}</Typography>
+        <Button component={RouterLink} to="/explore" variant="contained">{t('details.backToExplore')}</Button>
       </Paper>
     )
   } else if (error) {
     content = (
-      <Alert severity="error" action={<Button color="inherit" size="small" onClick={reload}>Retry</Button>}>
-        Could not load this report.
+      <Alert severity="error" action={<Button color="inherit" size="small" onClick={reload}>{t('common.retry')}</Button>}>
+        {t('details.loadError')}
       </Alert>
     )
   } else {
     content = (
       <>
         {report.status === 'RESOLVED' && (
-          <Alert severity="success" sx={{ mb: 3 }}>This pet has been found. The report is closed.</Alert>
+          <Alert severity="success" sx={{ mb: 3 }}>{t('details.resolved')}</Alert>
         )}
         <Box
           sx={{
@@ -140,7 +143,7 @@ export default function ReportDetails() {
     <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: 1280, mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
         <IconButton
-          aria-label="Back"
+          aria-label={t('common.back')}
           onClick={goBack}
           sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider' }}
         >
@@ -152,7 +155,7 @@ export default function ReportDetails() {
         </Box>
         {report && (
           <IconButton
-            aria-label="Share"
+            aria-label={t('common.share')}
             onClick={handleShare}
             sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider' }}
           >

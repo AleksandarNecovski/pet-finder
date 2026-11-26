@@ -11,10 +11,13 @@ import CameraAltOutlinedIcon from '@mui/icons-material/CameraAltOutlined'
 import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined'
 import { IMAGE_TYPES, MAX_IMAGE_MB } from '../../utils/constants'
 
+import { useT } from '../../i18n/languageContext'
+
 // status: 'idle' | 'loading' | 'done' | 'error' | 'manual'
 export default function PhotoUpload({
   photo, status, error, photoError, onFile, onRetry, onManual, onRemove, onContinue,
 }) {
+  const { t } = useT()
   const cameraRef = useRef(null)
   const galleryRef = useRef(null)
   const [dragging, setDragging] = useState(false)
@@ -42,7 +45,7 @@ export default function PhotoUpload({
         <Box
           component="img"
           src={photo.previewUrl}
-          alt="Selected photo of the pet"
+          alt={t('photo.selectedAlt')}
           sx={{ display: 'block', width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 3 }}
         />
 
@@ -50,7 +53,7 @@ export default function PhotoUpload({
           <Box role="status" sx={{ mt: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'ai.main', mb: 1 }}>
               <AutoAwesomeIcon fontSize="small" />
-              <Typography fontWeight={600}>AI is analyzing the photo…</Typography>
+              <Typography fontWeight={600}>{t('photo.analyzing')}</Typography>
             </Box>
             <LinearProgress
               sx={{
@@ -59,7 +62,7 @@ export default function PhotoUpload({
                 '& .MuiLinearProgress-bar': { bgcolor: 'ai.main' },
               }}
             />
-            <Button color="secondary" onClick={onRemove} sx={{ mt: 1.5 }}>Cancel</Button>
+            <Button color="secondary" onClick={onRemove} sx={{ mt: 1.5 }}>{t('common.cancel')}</Button>
           </Box>
         )}
 
@@ -67,17 +70,17 @@ export default function PhotoUpload({
           <Box sx={{ mt: 2 }}>
             <Alert severity="error">{error}</Alert>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
-              <Button variant="contained" onClick={onRetry}>Try again</Button>
-              <Button variant="outlined" color="secondary" onClick={onManual}>Fill in manually</Button>
-              <Button color="secondary" onClick={onRemove}>Choose another photo</Button>
+              <Button variant="contained" onClick={onRetry}>{t('photo.tryAgain')}</Button>
+              <Button variant="outlined" color="secondary" onClick={onManual}>{t('photo.fillManually')}</Button>
+              <Button color="secondary" onClick={onRemove}>{t('photo.chooseAnother')}</Button>
             </Box>
           </Box>
         )}
 
         {(status === 'done' || status === 'manual') && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
-            <Button variant="contained" color="secondary" onClick={onContinue}>Continue</Button>
-            <Button color="secondary" onClick={onRemove}>Choose another photo</Button>
+            <Button variant="contained" color="secondary" onClick={onContinue}>{t('common.continue')}</Button>
+            <Button color="secondary" onClick={onRemove}>{t('photo.chooseAnother')}</Button>
           </Box>
         )}
       </Paper>
@@ -98,9 +101,9 @@ export default function PhotoUpload({
       }}
     >
       <Typography sx={{ fontSize: 48 }}>📸</Typography>
-      <Typography variant="h6" component="h2" fontWeight={700}>Add a photo of the pet</Typography>
+      <Typography variant="h6" component="h2" fontWeight={700}>{t('photo.addTitle')}</Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        AI will recognize the species, breed, colors and size for you. JPG, PNG or WEBP, up to {MAX_IMAGE_MB} MB.
+        {t('photo.addText', { mb: MAX_IMAGE_MB })}
       </Typography>
 
       {photoError && <Alert severity="error" sx={{ mb: 2, textAlign: 'left' }}>{photoError}</Alert>}
@@ -108,7 +111,7 @@ export default function PhotoUpload({
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, justifyContent: 'center' }}>
         {hasCamera && (
           <Button variant="contained" size="large" startIcon={<CameraAltOutlinedIcon />} onClick={() => cameraRef.current?.click()}>
-            Take a photo
+            {t('photo.takePhoto')}
           </Button>
         )}
         <Button
@@ -118,11 +121,11 @@ export default function PhotoUpload({
           startIcon={<PhotoLibraryOutlinedIcon />}
           onClick={() => galleryRef.current?.click()}
         >
-          {hasCamera ? 'Choose from gallery' : 'Choose a photo'}
+          {hasCamera ? t('photo.fromGallery') : t('photo.choose')}
         </Button>
       </Box>
       {!hasCamera && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>or drag and drop it here</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>{t('photo.dragDrop')}</Typography>
       )}
 
       <input ref={cameraRef} type="file" accept={accept} capture="environment" hidden onChange={handleInput} />

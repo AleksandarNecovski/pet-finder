@@ -20,6 +20,8 @@ import { useReports } from '../hooks/useReports'
 import { SKOPJE } from '../utils/constants'
 import { prepareReports } from '../utils/reports'
 
+import { useT } from '../i18n/languageContext'
+
 const DEFAULT_FILTERS = { type: '', species: '', radiusKm: 5, days: 7 }
 
 
@@ -30,6 +32,7 @@ export default function Explore() {
   const navigate = useNavigate()
   const searchRef = useRef(null)
   const geo = useGeolocation()
+  const { t } = useT()
 
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [query, setQuery] = useState('')
@@ -82,18 +85,18 @@ export default function Explore() {
       inputRef={searchRef}
       value={query}
       onChange={(e) => setQuery(e.target.value)}
-      placeholder="Search by breed, color or location…"
+      placeholder={t('explore.searchPlaceholder')}
       size="small"
       fullWidth
       slotProps={{
-        htmlInput: { 'aria-label': 'Search reports' },
+        htmlInput: { 'aria-label': t('explore.searchLabel') },
         input: {
           startAdornment: (
             <InputAdornment position="start"><SearchIcon /></InputAdornment>
           ),
           endAdornment: query ? (
             <InputAdornment position="end">
-              <IconButton aria-label="Clear search" edge="end" onClick={() => setQuery('')}>
+              <IconButton aria-label={t('explore.clearSearch')} edge="end" onClick={() => setQuery('')}>
                 <ClearIcon />
               </IconButton>
             </InputAdornment>
@@ -113,9 +116,9 @@ export default function Explore() {
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0, px: { xs: 2, sm: 0 }, pt: { xs: 1.5, sm: 0 } }}>
       {!isMobile && (
         <Box sx={{ flexShrink: 0 }}>
-          <Typography variant="h5" component="h1" fontWeight={700}>Explore</Typography>
+          <Typography variant="h5" component="h1" fontWeight={700}>{t('explore.title')}</Typography>
           <Typography variant="body2" color="text.secondary">
-            Within {filters.radiusKm} km · {reports.length} active {reports.length === 1 ? 'report' : 'reports'}
+            {t('explore.summary', { km: filters.radiusKm, count: reports.length })}
           </Typography>
         </Box>
       )}
@@ -189,7 +192,7 @@ export default function Explore() {
           <BottomSheet
             open={sheetOpen}
             onToggle={() => setSheetOpen((o) => !o)}
-            title={`${reports.length} ${reports.length === 1 ? 'report' : 'reports'} nearby`}
+            title={t('explore.nearbyCount', { count: reports.length })}
           >
             {renderList(1)}
           </BottomSheet>

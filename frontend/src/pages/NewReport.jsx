@@ -20,6 +20,8 @@ import ReportTypeToggle from '../components/report/ReportTypeToggle'
 import { validateImage } from '../utils/image'
 import { buildPayload, createEmptyForm, normalizeAnalysis, validateDetails } from '../utils/reportForm'
 import { getErrorMessage } from '../utils/validation'
+import { useT } from '../i18n/languageContext'
+import { t as tr } from '../i18n/i18n' // for callbacks, so they don't depend on the hook
 
 const IDLE_ANALYSIS = { status: 'idle', error: '', seconds: null, filled: [] }
 
@@ -39,6 +41,8 @@ export default function NewReport() {
   const [showErrors, setShowErrors] = useState(false)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState('')
+
+  const { t } = useT()
 
   const setField = useCallback((patch) => setForm((f) => ({ ...f, ...patch })), [])
 
@@ -69,7 +73,7 @@ export default function NewReport() {
         setAnalysis({
           ...IDLE_ANALYSIS,
           status: 'error',
-          error: result.message || 'The AI could not analyze the photo. Please fill in the details manually.',
+          error: result.message || tr('newReport.errors.aiNotAnalyzed'),
         })
         return
       }
@@ -87,7 +91,7 @@ export default function NewReport() {
       setAnalysis({
         ...IDLE_ANALYSIS,
         status: 'error',
-        error: getErrorMessage(err, 'The AI analysis failed. Please try again.'),
+        error: getErrorMessage(err, tr('newReport.errors.aiFailed')),
       })
     }
   }, [setField])
@@ -124,13 +128,13 @@ export default function NewReport() {
     try {
       const result = form.imageUrl ? await api.describeImage(form.imageUrl) : await api.analyzeImage(photo.file)
       if (result.analyzed === false) {
-        setRegenError(result.message || 'Could not regenerate the description.')
+        setRegenError(result.message || t('newReport.errors.regenerate'))
         return
       }
       const { values } = normalizeAnalysis(result)
       if (values.description) setField({ description: values.description })
     } catch (err) {
-      setRegenError(getErrorMessage(err, 'Could not regenerate the description.'))
+      setRegenError(getErrorMessage(err, t('newReport.errors.regenerate')))
     } finally {
       setRegenerating(false)
     }
@@ -157,7 +161,7 @@ export default function NewReport() {
       await api.createReport(buildPayload({ ...form, imageUrl }))
       setStep(4)
     } catch (err) {
-      setPublishError(getErrorMessage(err, 'Could not publish the report. Please try again.'))
+      setPublishError(getErrorMessage(err, t('newReport.errors.publish')))
     } finally {
       setPublishing(false)
     }
@@ -167,13 +171,13 @@ export default function NewReport() {
     <Box ref={topRef} sx={{ p: { xs: 2, sm: 3 }, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
         <IconButton
-          aria-label="Back to Explore"
+          aria-label={t('newReport.backToExplore')}
           onClick={() => navigate('/explore')}
           sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider' }}
         >
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h5" component="h1" fontWeight={700}>New report</Typography>
+        <Typography variant="h5" component="h1" fontWeight={700}>{t('newReport.title')}</Typography>
       </Box>
 
       {step < 4 && (
@@ -231,10 +235,10 @@ export default function NewReport() {
       {step === 2 && (
         <Paper sx={{ p: { xs: 2, sm: 3 } }}>
           <Typography variant="h5" component="h2" fontWeight={700}>
-            Where was the pet {form.type === 'LOST' ? 'lost' : 'found'}?
+            {form.type === 'LOST' ? t('newReport.locationTitleLost') : t('newReport.locationTitleFound')}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>
-            We use the location to find matches within 5 km.
+            {t('newReport.locationText')}
           </Typography>
           <LocationPicker
             type={form.type}
@@ -246,7 +250,7 @@ export default function NewReport() {
           <StepActions
             onBack={() => setStep(1)}
             onNext={() => setStep(3)}
-            nextLabel="Continue →"
+            nextLabel={t('newReport.continueArrow')}
             nextDisabled={form.lat == null}
           />
         </Paper>
@@ -254,14 +258,14 @@ export default function NewReport() {
 
       {step === 3 && (
         <Paper sx={{ p: { xs: 2, sm: 3 }, maxWidth: 760, mx: 'auto' }}>
-          <Typography variant="h5" component="h2" fontWeight={700}>Review and publish</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>Check that everything is correct.</Typography>
+          <Typography variant="h5" component="h2" fontWeight={700}>{t('newReport.reviewTitle')}</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>{t('newReport.reviewText')}</Typography>
           <ReportReview form={form} photoUrl={photo?.previewUrl} />
           {publishError && <Alert severity="error" sx={{ mt: 2 }}>{publishError}</Alert>}
           <StepActions
             onBack={() => setStep(2)}
             onNext={publish}
-            nextLabel={publishing ? 'Publishing…' : 'Publish report'}
+            nextLabel={publishing ? t('newReport.publishing') : t('newReport.publish')}
             loading={publishing}
           />
         </Paper>
@@ -270,15 +274,14 @@ export default function NewReport() {
       {step === 4 && (
         <Paper sx={{ p: { xs: 3, sm: 5 }, maxWidth: 520, mx: 'auto', textAlign: 'center' }}>
           <CheckCircleIcon color="success" sx={{ fontSize: 64 }} />
-          <Typography variant="h5" component="h2" fontWeight={700} sx={{ mt: 1 }}>Report published</Typography>
+          <Typography variant="h5" component="h2" fontWeight={700} sx={{ mt: 1 }}>{t('newReport.publishedTitle')}</Typography>
           <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
-            We&apos;re now looking for possible matches within 5 km. If we find one, you&apos;ll get a
-            notification in the app and by email.
+            {t('newReport.publishedText')}
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5, justifyContent: 'center' }}>
-            <Button component={RouterLink} to="/explore" variant="contained" size="large">View on the map</Button>
+            <Button component={RouterLink} to="/explore" variant="contained" size="large">{t('newReport.viewOnMap')}</Button>
             <Button component={RouterLink} to="/my-reports" variant="outlined" color="secondary" size="large">
-              My reports
+              {t('nav.myReports')}
             </Button>
           </Box>
         </Paper>

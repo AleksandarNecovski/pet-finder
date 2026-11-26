@@ -1,7 +1,10 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
+import { useT } from '../../i18n/languageContext'
+
 export default function StepActions({ onBack, onNext, nextLabel, nextDisabled = false, loading = false }) {
+  const { t } = useT()
   return (
     <Box
       sx={{
@@ -10,7 +13,7 @@ export default function StepActions({ onBack, onNext, nextLabel, nextDisabled = 
       }}
     >
       <Button variant="outlined" color="secondary" size="large" onClick={onBack} disabled={loading}>
-        Back
+        {t('common.back')}
       </Button>
       <Button
         variant="contained"

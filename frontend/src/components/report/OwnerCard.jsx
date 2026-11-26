@@ -9,21 +9,24 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined'
 import { useAuth } from '../../auth/useAuth'
 
+import { useT } from '../../i18n/languageContext'
+
 export default function OwnerCard({ report, isOwner }) {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
+  const { t } = useT()
   // Backend: contact = { name, phone, email, visible }; phone/email are null when not logged in
   const owner = report.contact
   const initials = (owner?.name ?? '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-  const role = report.type === 'LOST' ? 'Owner' : 'Finder'
+  const role = report.type === 'LOST' ? t('owner.owner') : t('owner.finder')
   const hasContact = owner?.phone || owner?.email
 
   let contact
   if (isOwner) {
     contact = (
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-        <Typography color="text.secondary">This is your report.</Typography>
-        <Button component={RouterLink} to="/my-reports" variant="outlined" color="secondary">My reports</Button>
+        <Typography color="text.secondary">{t('owner.yourReport')}</Typography>
+        <Button component={RouterLink} to="/my-reports" variant="outlined" color="secondary">{t('nav.myReports')}</Button>
       </Box>
     )
   } else if (!isAuthenticated) {
@@ -36,7 +39,7 @@ export default function OwnerCard({ report, isOwner }) {
           }}
         >
           <LockOutlinedIcon fontSize="small" />
-          <Typography variant="body2" fontWeight={600}>Log in to see the phone and email</Typography>
+          <Typography variant="body2" fontWeight={600}>{t('owner.loginToSee')}</Typography>
         </Box>
         <Button
           component={RouterLink}
@@ -46,12 +49,12 @@ export default function OwnerCard({ report, isOwner }) {
           color="secondary"
           size="large"
         >
-          Log in
+          {t('common.logIn')}
         </Button>
       </Box>
     )
   } else if (!hasContact) {
-    contact = <Typography color="text.secondary">Contact details are not available.</Typography>
+    contact = <Typography color="text.secondary">{t('owner.noContact')}</Typography>
   } else {
     contact = (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -88,7 +91,7 @@ export default function OwnerCard({ report, isOwner }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         <Avatar sx={{ bgcolor: 'primary.main', width: 48, height: 48, fontWeight: 700 }}>{initials}</Avatar>
         <Box sx={{ minWidth: 0 }}>
-          <Typography fontWeight={700} noWrap>{owner?.name ?? 'Unknown user'}</Typography>
+          <Typography fontWeight={700} noWrap>{owner?.name ?? t('common.unknownUser')}</Typography>
           <Typography variant="body2" color="text.secondary">{role}</Typography>
         </Box>
       </Box>
