@@ -38,6 +38,8 @@ let reports = [
     description: 'Lost shepherd, limping.', imageUrl: null, lat: 42.002, lng: 21.49, address: 'Gazi Baba, Skopje', status: 'ACTIVE', ...hoursAgo(220) },
   { id: 10, userId: 3, type: 'FOUND', name: null, species: 'OTHER', breed: 'Domestic rabbit', colors: ['white'], size: 'SMALL', features: ['long ears'],
     description: 'Found white rabbit.', imageUrl: null, lat: 41.993, lng: 21.435, address: 'Centar, Skopje', status: 'ACTIVE', ...hoursAgo(6) },
+      { id: 11, userId: 1, type: 'LOST', name: 'Maks', species: 'DOG', breed: 'Border Collie', colors: ['black', 'white'], size: 'MEDIUM', features: ['one blue eye'],
+    description: 'Lost border collie, found by a neighbour.', imageUrl: null, lat: 41.99, lng: 21.43, address: 'Centar, Skopje', status: 'RESOLVED', ...hoursAgo(400) },
 ]
 
 let matches = [

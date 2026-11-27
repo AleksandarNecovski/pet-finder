@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import FormHelperText from '@mui/material/FormHelperText'
-import InputAdornment from '@mui/material/InputAdornment'
 import MenuItem from '@mui/material/MenuItem'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
@@ -13,11 +10,12 @@ import Typography from '@mui/material/Typography'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import AiLabel from '../ai/AiLabel'
 import StepActions from '../common/StepActions'
-import { COLOR_OPTIONS, SIZES, SPECIES } from '../../utils/constants'
-import { MAX_FEATURES, MAX_NOTES, toLocalInputValue } from '../../utils/reportForm'
-import { colorLabel, sizeLabel, speciesLabel } from '../../utils/reports'
-
+import { SIZES, SPECIES } from '../../utils/constants'
+import { MAX_NOTES, toLocalInputValue } from '../../utils/reportForm'
+import { sizeLabel, speciesLabel } from '../../utils/reports'
 import { useT } from '../../i18n/languageContext'
+import ColorPicker from './ColorPicker'
+import FeaturesField from './FeaturesField'
 
 // Light purple look for fields the AI filled in
 const aiTint = {
@@ -36,80 +34,11 @@ function Field({ label, ai, sx, children }) {
   )
 }
 
-function FeaturesField({ features, onChange }) {
-  const [draft, setDraft] = useState('')
-  const { t } = useT()
-
-  const add = () => {
-    const value = draft.trim()
-    if (!value) return
-    const exists = features.some((f) => f.toLowerCase() === value.toLowerCase())
-    if (!exists && features.length < MAX_FEATURES) onChange([...features, value])
-    setDraft('')
-  }
-
-  return (
-    <>
-      {features.length > 0 && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-          {features.map((f) => (
-            <Chip
-              key={f}
-              label={f}
-              onDelete={() => onChange(features.filter((x) => x !== f))}
-              sx={{
-                bgcolor: 'rgba(124,92,255,0.12)', color: 'ai.main', height: 36,
-                '& .MuiChip-deleteIcon': { color: 'ai.main', opacity: 0.7 },
-              }}
-            />
-          ))}
-        </Box>
-      )}
-      <TextField
-        fullWidth
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault() // don't submit anything, just add the chip
-            add()
-          }
-        }}
-        onBlur={add}
-        disabled={features.length >= MAX_FEATURES}
-        placeholder={t('form.featurePlaceholder')}
-        helperText={`${features.length} / ${MAX_FEATURES}`}
-        slotProps={{
-          htmlInput: { 'aria-label': t('form.featureLabel'), maxLength: 60 },
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">
-                <Button size="small" onClick={add} disabled={!draft.trim()}>{t('common.add')}</Button>
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
-    </>
-  )
-}
-
 export default function ReportDetailsForm({ form, aiFields, errors, onChange, onBack, onNext }) {
   const { t } = useT()
   const isLost = form.type === 'LOST'
   const isAi = (key) => aiFields.includes(key)
   const tint = (key) => (isAi(key) ? aiTint : undefined)
-
-  // Colors from the AI that are not in the quick-pick list still show up as chips
-  const extraColors = form.colors
-    .filter((c) => !COLOR_OPTIONS.some((o) => o.value === c))
-    .map((c) => ({ value: c, hex: null }))
-  const colorOptions = [...COLOR_OPTIONS, ...extraColors]
-
-  const toggleColor = (value) =>
-    onChange({
-      colors: form.colors.includes(value) ? form.colors.filter((c) => c !== value) : [...form.colors, value],
-    })
 
   return (
     <Paper sx={{ p: { xs: 2, sm: 3 } }}>
@@ -206,35 +135,7 @@ export default function ReportDetailsForm({ form, aiFields, errors, onChange, on
         )}
 
         <Field label={t('form.colors')} ai={isAi('colors')}>
-          <Box role="group" aria-label={t('form.colors')} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {colorOptions.map((o) => {
-              const selected = form.colors.includes(o.value)
-              return (
-                <Chip
-                  key={o.value}
-                  label={colorLabel(o.value)}
-                  clickable
-                  variant="outlined"
-                  aria-pressed={selected}
-                  onClick={() => toggleColor(o.value)}
-                  icon={
-                    <Box
-                      component="span"
-                      sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: o.hex ?? 'action.disabled', border: 1, borderColor: 'divider' }}
-                    />
-                  }
-                  sx={{
-                    height: { xs: 44, md: 36 }, borderRadius: 99, fontWeight: 600,
-                    bgcolor: selected ? 'rgba(242,107,58,0.12)' : 'background.paper',
-                    borderColor: selected ? 'primary.main' : 'divider',
-                    color: selected ? 'primary.main' : 'text.primary',
-                    '& .MuiChip-icon': { ml: 1.25 },
-                  }}
-                />
-              )
-            })}
-          </Box>
-          {errors.colors && <FormHelperText error>{errors.colors}</FormHelperText>}
+          <ColorPicker colors={form.colors} onChange={(colors) => onChange({ colors })} error={errors.colors} />
         </Field>
 
         <Field label={isLost ? t('form.whenLost') : t('form.whenFound')}>
