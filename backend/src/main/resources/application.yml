@@ -33,6 +33,18 @@ spring:
     mapper:
       accept-case-insensitive-enums: true   # "dog" и "DOG" се исто во JSON
 
+  # Email: host, username и password се во application-local.yml (без нив email-от е исклучен).
+  # Овде се само безбедни стандардни вредности за Gmail SMTP.
+  mail:
+    port: 587
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000   # ms; бавен SMTP да не ја блокира нишката
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
   # AI: стандардно е Google Gemini (БЕСПЛАТЕН клуч од aistudio.google.com, без картичка).
   # Gemini има OpenAI-компатибилен API, па се користи истиот Spring AI OpenAI клиент.
   # За платен OpenAI наместо Gemini: AI_BASE_URL=https://api.openai.com, AI_CHAT_PATH=/v1/chat/completions,
@@ -64,6 +76,9 @@ app:
     expiration: 24h
   uploads-dir: uploads
   frontend-url: ${FRONTEND_URL:http://localhost:5173}   # за линкови во email
+  mail:
+    from: ${MAIL_FROM:}                 # празно = spring.mail.username
+    redirect-to: ${MAIL_REDIRECT_TO:}   # за демо: сите email-ови на една адреса
   matching:
     radius-m: 5000
     max-days: 30

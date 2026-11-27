@@ -84,9 +84,20 @@ public class NotificationService {
         n.setMatch(m);
         n.setMessage(message);
         notifications.save(n);
-        mail.send(user.getEmail(), "Шапа: " + message.split(":")[0],
-                "Здраво " + user.getName() + ",\n\n" + message + "\n\nПогледнете: "
-                        + frontendUrl + "/reports/" + ownReportId + "\n\nШапа 🐾");
+        String link = frontendUrl + "/reports/" + ownReportId;
+        mail.send(user.getEmail(), subject(message),
+                EmailTemplate.text(user.getName(), message, link),
+                EmailTemplate.html(user.getName(), message, link));
+    }
+
+    /**
+     * Насловот е првиот дел од пораката, до „:“ или „!“:
+     * „Можно поклопување за Макс (91%): …“ → „Шапа: Можно поклопување за Макс (91%)“
+     * „Поклопувањето е потврдено! …“ → „Шапа: Поклопувањето е потврдено“
+     */
+    static String subject(String message) {
+        String head = message.split("[:!]", 2)[0].trim();
+        return "Шапа: " + (head.isEmpty() ? "Известување" : head);
     }
 
     /** Под 1000 m во метри, над тоа во km со една децимала. */
