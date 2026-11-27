@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import mk.petfinder.dto.report.CreateReportRequest;
 import mk.petfinder.dto.report.ReportResponse;
+import mk.petfinder.dto.report.UpdateReportRequest;
 import mk.petfinder.exception.ApiException;
 import mk.petfinder.model.enums.ReportType;
 import mk.petfinder.model.enums.Species;
@@ -70,9 +71,9 @@ public class ReportController {
         return reportService.resolve(currentUserId(), id);
     }
 
-    /** „Уреди“: исто тело како POST. Само сопственикот (403), само активни (409), типот не се менува (400). */
+    /** „Уреди“: само описните полиња. Само сопственикот (403), само активни (409). */
     @PutMapping("/{id}")
-    public ReportResponse update(@PathVariable Long id, @Valid @RequestBody CreateReportRequest request) {
+    public ReportResponse update(@PathVariable Long id, @Valid @RequestBody UpdateReportRequest request) {
         return reportService.update(currentUserId(), id, request);
     }
 
