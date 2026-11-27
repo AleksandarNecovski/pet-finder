@@ -4,13 +4,17 @@ import lombok.RequiredArgsConstructor;
 import mk.petfinder.dto.report.CreateReportRequest;
 import mk.petfinder.dto.report.ReportResponse;
 import mk.petfinder.dto.report.ReportResponse.ContactInfo;
+import mk.petfinder.dto.report.UpdateReportRequest;
 import mk.petfinder.exception.ApiException;
 import mk.petfinder.model.Report;
 import mk.petfinder.model.TextList;
 import mk.petfinder.model.User;
+import mk.petfinder.model.enums.MatchStatus;
 import mk.petfinder.model.enums.ReportStatus;
 import mk.petfinder.model.enums.ReportType;
 import mk.petfinder.model.enums.Species;
+import mk.petfinder.repository.MatchRepository;
+import mk.petfinder.repository.MatchRepository.ReportMatchCount;
 import mk.petfinder.repository.ReportRepository;
 import mk.petfinder.repository.ReportRepository.ReportHit;
 import mk.petfinder.repository.UserRepository;
@@ -37,6 +41,7 @@ public class ReportService {
 
     private final ReportRepository reports;
     private final UserRepository users;
+    private final MatchRepository matches;
     private final ApplicationEventPublisher events;
 
     /** Пријави за мапата. lat и lng се праќаат заедно; без нив нема растојание ни радиус. */
@@ -101,12 +106,13 @@ public class ReportService {
     }
 
     /**
-     * „Уреди“: истото тело како при креирање. Само сопственикот, само активни пријави.
-     * Типот (изгубено/пронајдено) не се менува. По зачувување повторно се бараат поклопувања
-     * (постоечките остануваат, нови не се дуплираат).
+     * „Уреди“: само описните полиња (име, раса, големина, бои, особини, опис, дополнително).
+     * Само сопственикот, само активни пријави. Типот, видот, локацијата, датумот и сликата остануваат.
+     * Описот влегува во AI векторот, па по зачувување векторот се прави одново и повторно се бараат
+     * поклопувања (постоечките остануваат, нови не се дуплираат).
      */
     @Transactional
-    public ReportResponse update(Long userId, Long reportId, CreateReportRequest req) {
+    public ReportResponse update(Long userId, Long reportId, UpdateReportRequest req) {
         Report r = reports.findById(reportId).orElseThrow(() -> ApiException.notFound("Пријавата не постои"));
         if (!r.getUser().getId().equals(userId)) {
             throw ApiException.forbidden("Само сопственикот може да ја уредува пријавата");
@@ -114,12 +120,16 @@ public class ReportService {
         if (r.getStatus() != ReportStatus.ACTIVE) {
             throw ApiException.conflict("Решените пријави не може да се уредуваат");
         }
-        if (req.type() != r.getType()) {
-            throw ApiException.badRequest("Не може да се смени дали е изгубено или пронајдено");
-        }
-        applyFields(r, req);
+        r.setName(blankToNull(req.name()));
+        r.setBreed(blankToNull(req.breed()));
+        r.setSize(req.size());
+        r.setColors(TextList.join(req.colors()));
+        r.setFeatures(TextList.join(req.features()));
+        r.setDescription(blankToNull(req.description()));
+        r.setNotes(blankToNull(req.notes()));
         events.publishEvent(new ReportSavedEvent(r.getId()));
-        return ReportResponse.from(r, null, null);
+        // со newMatchCount, за картичката во „Мои пријави“ да не го изгуби бројот
+        return ReportResponse.from(r, null, null, (int) matches.countForReport(r.getId(), MatchStatus.NEW));
     }
 
     private static void applyFields(Report r, CreateReportRequest req) {
@@ -153,11 +163,17 @@ public class ReportService {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
-    /** Пријавите на најавениот корисник (активни и решени), најнови прво. */
+    /**
+     * Пријавите на најавениот корисник (активни и решени), најнови прво.
+     * newMatchCount = поклопувања што чекаат одлука (NEW); кај решените е 0.
+     */
     @Transactional(readOnly = true)
     public List<ReportResponse> mine(Long userId) {
+        Map<Long, Long> newCounts = matches.countByReportForUser(userId, MatchStatus.NEW.name()).stream()
+                .collect(Collectors.toMap(ReportMatchCount::getReportId, ReportMatchCount::getCount));
         return reports.findByUserIdOrderByCreatedAtDescIdDesc(userId).stream()
-                .map(r -> ReportResponse.from(r, null, null))
+                .map(r -> ReportResponse.from(r, null, null, r.getStatus() == ReportStatus.ACTIVE
+                        ? newCounts.getOrDefault(r.getId(), 0L).intValue() : 0))
                 .toList();
     }
 }
