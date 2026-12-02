@@ -11,10 +11,12 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined'
 import ReportImage from './ReportImage'
 import StatusChip from './StatusChip'
-import { capitalize, reportTitle } from '../../utils/reports'
+import { reportTitle, speciesLabel } from '../../utils/reports'
 import { timeAgo } from '../../utils/time'
+import { useT } from '../../i18n/languageContext'
 
 export default function MyReportCard({ report, onEdit, onResolve }) {
+  const { t } = useT()
   const isLost = report.type === 'LOST'
   const active = report.status === 'ACTIVE'
   const title = reportTitle(report)
@@ -32,7 +34,7 @@ export default function MyReportCard({ report, onEdit, onResolve }) {
               <Chip
                 size="small"
                 icon={<AutoAwesomeIcon />}
-                label={`${newMatches} new ${newMatches === 1 ? 'match' : 'matches'}`}
+                label={t('myReports.card.newMatches', { count: newMatches })}
                 sx={{ bgcolor: 'background.paper', color: 'ai.main', fontWeight: 700, '& .MuiChip-icon': { color: 'ai.main' } }}
               />
             )}
@@ -41,7 +43,7 @@ export default function MyReportCard({ report, onEdit, onResolve }) {
         <Box sx={{ pt: 2 }}>
           <Typography variant="h6" component="h2" fontWeight={700} noWrap>{title}</Typography>
           <Typography color="text.secondary" noWrap>
-            {[report.breed || capitalize(report.species), place].filter(Boolean).join(' · ')}
+            {[report.breed || speciesLabel(report.species), place].filter(Boolean).join(' · ')}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary', mt: 1 }}>
             <ScheduleOutlinedIcon sx={{ fontSize: 16 }} />
@@ -56,10 +58,10 @@ export default function MyReportCard({ report, onEdit, onResolve }) {
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         }}
       >
-        <Typography variant="body2" color="text.secondary" fontWeight={600}>Status</Typography>
+        <Typography variant="body2" color="text.secondary" fontWeight={600}>{t('myReports.card.status')}</Typography>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: active ? 'found.main' : 'text.disabled' }} />
-          <Typography variant="body2" fontWeight={700}>{active ? 'Active' : 'Resolved'}</Typography>
+          <Typography variant="body2" fontWeight={700}>{active ? t('myReports.card.active') : t('myReports.card.resolved')}</Typography>
         </Box>
       </Box>
 
@@ -70,20 +72,20 @@ export default function MyReportCard({ report, onEdit, onResolve }) {
             color="secondary"
             startIcon={<EditOutlinedIcon />}
             onClick={() => onEdit(report)}
-            aria-label={`Edit ${title}`}
+            aria-label={t('myReports.card.editAria', { title })}
             sx={{ flex: 1 }}
           >
-            Edit
+            {t('myReports.card.edit')}
           </Button>
           <Button
             variant="contained"
             color="success"
             startIcon={<CheckIcon />}
             onClick={() => onResolve(report)}
-            aria-label={`Mark ${title} as ${isLost ? 'found' : 'returned'}`}
+            aria-label={t(isLost ? 'myReports.card.foundAria' : 'myReports.card.returnedAria', { title })}
             sx={{ flex: 1.3 }}
           >
-            {isLost ? 'Found' : 'Returned'}
+            {isLost ? t('myReports.card.found') : t('myReports.card.returned')}
           </Button>
         </Box>
       ) : (

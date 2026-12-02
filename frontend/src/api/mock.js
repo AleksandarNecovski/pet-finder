@@ -38,7 +38,7 @@ let reports = [
     description: 'Lost shepherd, limping.', imageUrl: null, lat: 42.002, lng: 21.49, address: 'Gazi Baba, Skopje', status: 'ACTIVE', ...hoursAgo(220) },
   { id: 10, userId: 3, type: 'FOUND', name: null, species: 'OTHER', breed: 'Domestic rabbit', colors: ['white'], size: 'SMALL', features: ['long ears'],
     description: 'Found white rabbit.', imageUrl: null, lat: 41.993, lng: 21.435, address: 'Centar, Skopje', status: 'ACTIVE', ...hoursAgo(6) },
-      { id: 11, userId: 1, type: 'LOST', name: 'Maks', species: 'DOG', breed: 'Border Collie', colors: ['black', 'white'], size: 'MEDIUM', features: ['one blue eye'],
+  { id: 11, userId: 1, type: 'LOST', name: 'Maks', species: 'DOG', breed: 'Border Collie', colors: ['black', 'white'], size: 'MEDIUM', features: ['one blue eye'],
     description: 'Lost border collie, found by a neighbour.', imageUrl: null, lat: 41.99, lng: 21.43, address: 'Centar, Skopje', status: 'RESOLVED', ...hoursAgo(400) },
 ]
 
@@ -110,7 +110,24 @@ export const getReport = async (id) => {
     contact: { name: u.name, phone: loggedIn ? u.phone : null, email: loggedIn ? u.email : null, visible: loggedIn },
   }
 }
-export const getMyReports = async () => { await delay(); return reports.filter((r) => r.userId === 1) }
+// Like the backend: active reports carry the number of NEW matches, resolved ones 0
+const newMatchCount = (r) =>
+  r.status === 'ACTIVE'
+    ? matches.filter((m) => m.status === 'NEW' && (m.lostReportId === r.id || m.foundReportId === r.id)).length
+    : 0
+export const getMyReports = async () => {
+  await delay()
+  return reports.filter((r) => r.userId === 1).map((r) => ({ ...r, newMatchCount: newMatchCount(r) }))
+}
+// Only the description fields change; species, type, location and photo stay
+export const updateReport = async (id, data) => {
+  await delay()
+  const { name, breed, size, colors, features, description, notes } = data
+  reports = reports.map((r) =>
+    r.id === Number(id) ? { ...r, name, breed, size, colors, features, description, notes } : r)
+  const updated = reports.find((r) => r.id === Number(id))
+  return { ...updated, newMatchCount: newMatchCount(updated) }
+}
 export const createReport = async (data) => {
   await delay()
   const report = { ...data, id: Date.now(), userId: 1, status: 'ACTIVE', createdAt: new Date().toISOString() }

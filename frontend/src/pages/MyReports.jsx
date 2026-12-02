@@ -18,6 +18,8 @@ import EditReportDialog from '../components/report/EditReportDialog'
 import MyReportCard from '../components/report/MyReportCard'
 import ProfileSummary from '../components/report/ProfileSummary'
 import { useMyReports } from '../hooks/useMyReports'
+import { useT } from '../i18n/languageContext'
+import { HeaderToggles } from '../layout/PreferenceToggles'
 import { reportTitle } from '../utils/reports'
 import { getErrorMessage } from '../utils/validation'
 
@@ -28,6 +30,7 @@ const gridSx = {
 }
 
 export default function MyReports() {
+  const { t } = useT()
   const { user } = useAuth()
   const { reports, loading, error, reload, patch } = useMyReports()
 
@@ -53,7 +56,7 @@ export default function MyReports() {
     const updated = await api.updateReport(id, data)
     patch(id, updated)
     setEditing(null)
-    setToast('Report updated')
+    setToast(t('myReports.updated'))
   }
 
   const closeResolveDialog = () => {
@@ -67,10 +70,10 @@ export default function MyReports() {
     try {
       await api.resolveReport(resolving.id)
       patch(resolving.id, { status: 'RESOLVED', newMatchCount: 0 })
-      setToast('Report marked as resolved')
+      setToast(t('myReports.resolved'))
       setResolving(null)
     } catch (err) {
-      setResolveError(getErrorMessage(err, 'Something went wrong. Please try again.'))
+      setResolveError(getErrorMessage(err, t('common.genericError')))
     } finally {
       setResolveBusy(false)
     }
@@ -81,26 +84,31 @@ export default function MyReports() {
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3 }, maxWidth: 1200, mx: 'auto' }}>
-      <Typography variant="h5" component="h1" fontWeight={700}>My reports</Typography>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>Manage your reports and matches</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 3 }}>
+        <Box>
+          <Typography variant="h5" component="h1" fontWeight={700}>{t('myReports.title')}</Typography>
+          <Typography color="text.secondary">{t('myReports.subtitle')}</Typography>
+        </Box>
+        <HeaderToggles />
+      </Box>
 
       <ProfileSummary
         user={user}
         stats={[
-          { label: 'Reports', value: reports.length },
-          { label: 'Active', value: active.length, color: 'success.main' },
-          { label: 'New matches', value: newMatches, color: 'ai.main' },
+          { label: t('myReports.stats.reports'), value: reports.length },
+          { label: t('myReports.stats.active'), value: active.length, color: 'success.main' },
+          { label: t('myReports.stats.newMatches'), value: newMatches, color: 'ai.main' },
         ]}
       />
 
       <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2, my: 3 }}>
         <Segmented
-          label="Report status"
+          label={t('myReports.statusGroup')}
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'ACTIVE', label: `Active · ${active.length}` },
-            { value: 'RESOLVED', label: `Resolved · ${resolved.length}` },
+            { value: 'ACTIVE', label: t('myReports.tabActive', { count: active.length }) },
+            { value: 'RESOLVED', label: t('myReports.tabResolved', { count: resolved.length }) },
           ]}
         />
         <Select
@@ -108,18 +116,18 @@ export default function MyReports() {
           disableUnderline
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          inputProps={{ 'aria-label': 'Sort reports' }}
-          renderValue={(v) => `Sort: ${v === 'newest' ? 'Newest' : 'Oldest'}`}
+          inputProps={{ 'aria-label': t('myReports.sortLabel') }}
+          renderValue={(v) => t('myReports.sortValue', { value: t(`myReports.${v}`) })}
           sx={{ fontWeight: 600, fontSize: 14, color: 'text.secondary' }}
         >
-          <MenuItem value="newest">Newest</MenuItem>
-          <MenuItem value="oldest">Oldest</MenuItem>
+          <MenuItem value="newest">{t('myReports.newest')}</MenuItem>
+          <MenuItem value="oldest">{t('myReports.oldest')}</MenuItem>
         </Select>
       </Box>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={reload}>Retry</Button>}>
-          Could not load your reports.
+        <Alert severity="error" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={reload}>{t('common.retry')}</Button>}>
+          {t('myReports.loadError')}
         </Alert>
       )}
 
@@ -133,16 +141,14 @@ export default function MyReports() {
         <Paper sx={{ p: 4, textAlign: 'center', maxWidth: 480, mx: 'auto' }}>
           <Typography sx={{ fontSize: 40 }}>🐾</Typography>
           <Typography variant="h6" fontWeight={700}>
-            {tab === 'ACTIVE' ? 'No active reports' : 'Nothing here yet'}
+            {tab === 'ACTIVE' ? t('myReports.emptyActiveTitle') : t('myReports.emptyResolvedTitle')}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>
-            {tab === 'ACTIVE'
-              ? 'Lost or found a pet? Create a report and we’ll look for matches.'
-              : 'Reports you mark as resolved will appear here.'}
+            {tab === 'ACTIVE' ? t('myReports.emptyActiveText') : t('myReports.emptyResolvedText')}
           </Typography>
           {tab === 'ACTIVE' && (
             <Button component={RouterLink} to="/new" variant="contained" startIcon={<AddIcon />}>
-              New report
+              {t('myReports.newReport')}
             </Button>
           )}
         </Paper>
@@ -166,8 +172,8 @@ export default function MyReports() {
               }}
             >
               <AddIcon sx={{ fontSize: 36 }} />
-              <Typography fontWeight={700}>New report</Typography>
-              <Typography variant="body2">Lost or found a pet?</Typography>
+              <Typography fontWeight={700}>{t('myReports.newReport')}</Typography>
+              <Typography variant="body2">{t('myReports.newReportHint')}</Typography>
             </Box>
           )}
         </Box>
@@ -179,15 +185,15 @@ export default function MyReports() {
 
       <ConfirmDialog
         open={!!resolving}
-        title={resolvingLost ? 'Mark as found?' : 'Mark as returned?'}
+        title={resolvingLost ? t('myReports.resolve.titleLost') : t('myReports.resolve.titleFound')}
         text={
           resolving
             ? resolvingLost
-              ? `Great news! “${reportTitle(resolving)}” will be moved to Resolved and removed from the map. This can’t be undone.`
-              : `The report for “${reportTitle(resolving)}” will be moved to Resolved and removed from the map. This can’t be undone.`
+              ? t('myReports.resolve.textLost', { title: reportTitle(resolving) })
+              : t('myReports.resolve.textFound', { title: reportTitle(resolving) })
             : ''
         }
-        confirmLabel={resolvingLost ? 'Yes, it was found' : 'Yes, it was returned'}
+        confirmLabel={resolvingLost ? t('myReports.resolve.confirmLost') : t('myReports.resolve.confirmFound')}
         color="success"
         loading={resolveBusy}
         error={resolveError}

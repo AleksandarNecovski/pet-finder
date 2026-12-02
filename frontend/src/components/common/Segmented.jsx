@@ -22,7 +22,7 @@ export default function Segmented({ options, value, onChange, label }) {
               typography: 'body2', fontWeight: 600, whiteSpace: 'nowrap',
               px: 2.5, minHeight: 44, borderRadius: 99,
               bgcolor: selected ? 'secondary.main' : 'transparent',
-              color: selected ? '#fff' : 'text.primary',
+              color: selected ? 'secondary.contrastText' : 'text.primary',
             }}
           >
             {o.label}

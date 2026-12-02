@@ -6,10 +6,12 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
+import { useT } from '../../i18n/languageContext'
 
 export default function ConfirmDialog({
   open, title, text, confirmLabel, color = 'primary', loading = false, error = '', onConfirm, onCancel,
 }) {
+  const { t } = useT()
   return (
     <Dialog open={open} onClose={loading ? undefined : onCancel} fullWidth maxWidth="xs">
       <DialogTitle sx={{ fontWeight: 700 }}>{title}</DialogTitle>
@@ -18,7 +20,7 @@ export default function ConfirmDialog({
         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
-        <Button color="secondary" onClick={onCancel} disabled={loading}>Cancel</Button>
+        <Button color="secondary" onClick={onCancel} disabled={loading}>{t('common.cancel')}</Button>
         <Button
           variant="contained"
           color={color}
