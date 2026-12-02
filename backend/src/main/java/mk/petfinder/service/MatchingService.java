@@ -2,9 +2,7 @@ package mk.petfinder.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mk.petfinder.model.Match;
 import mk.petfinder.model.Report;
-import mk.petfinder.model.enums.MatchStatus;
 import mk.petfinder.model.enums.PetSize;
 import mk.petfinder.model.enums.ReportStatus;
 import mk.petfinder.model.enums.ReportType;
@@ -86,14 +84,11 @@ public class MatchingService {
             Report found = report.getType() == ReportType.FOUND ? report : other;
             if (matches.existsByLostReportIdAndFoundReportId(lost.getId(), found.getId())) continue;
 
-            Match m = new Match();
-            m.setLostReport(lost);
-            m.setFoundReport(found);
-            m.setScore(Math.round(score * 100) / 100.0);
-            m.setDistanceM((double) Math.round(distance));
-            m.setStatus(MatchStatus.NEW);
-            matches.save(m);
-            notifications.notifyNewMatch(m);
+            // insertIfAbsent наместо save: паралелното барање за другата пријава може да го внесе истиот пар
+            Long matchId = matches.insertIfAbsent(lost.getId(), found.getId(),
+                    Math.round(score * 100) / 100.0, Math.round(distance)).orElse(null);
+            if (matchId == null) continue;
+            notifications.notifyNewMatch(matches.findById(matchId).orElseThrow());
             created++;
         }
         log.info("Пријава {}: {} кандидати, {} нови поклопувања", reportId, hits.size(), created);
