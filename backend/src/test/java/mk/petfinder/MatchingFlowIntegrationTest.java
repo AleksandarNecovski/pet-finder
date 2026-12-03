@@ -70,6 +70,9 @@ class MatchingFlowIntegrationTest extends IntegrationTestBase {
         as(ana, get("/api/notifications"))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].message", startsWith("Можно поклопување за Макс")))
+                .andExpect(jsonPath("$[0].type").value("NEW_MATCH"))
+                .andExpect(jsonPath("$[0].score").value(org.hamcrest.Matchers.greaterThanOrEqualTo(0.70)))
+                .andExpect(jsonPath("$[0].distanceM").value(org.hamcrest.Matchers.closeTo(800.0, 100.0)))
                 .andExpect(jsonPath("$[0].reportId").value(lostId))
                 .andExpect(jsonPath("$[0].isRead").value(false));
         as(marko, get("/api/notifications"))
@@ -89,7 +92,8 @@ class MatchingFlowIntegrationTest extends IntegrationTestBase {
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
         as(marko, get("/api/notifications"))
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].message", startsWith("Поклопувањето е потврдено")));
+                .andExpect(jsonPath("$[0].message", startsWith("Поклопувањето е потврдено")))
+                .andExpect(jsonPath("$[0].type").value("MATCH_CONFIRMED"));
         as(ana, get("/api/reports/mine")).andExpect(jsonPath("$[0].newMatchCount").value(0));
 
         // 5) Ана ја затвора пријавата: повеќе не е на мапата

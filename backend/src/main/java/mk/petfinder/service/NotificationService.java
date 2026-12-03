@@ -7,6 +7,7 @@ import mk.petfinder.model.Match;
 import mk.petfinder.model.Notification;
 import mk.petfinder.model.Report;
 import mk.petfinder.model.User;
+import mk.petfinder.model.enums.NotificationType;
 import mk.petfinder.model.enums.Species;
 import mk.petfinder.repository.NotificationRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,9 +42,9 @@ public class NotificationService {
         int percent = (int) Math.round(m.getScore() * 100);
 
         String forPet = lost.getName() == null ? "" : " за " + lost.getName();
-        create(lost.getUser(), m, "Можно поклопување" + forPet + " (" + percent + "%): Пронајдено " + speciesWord(found.getSpecies(), false)
+        create(lost.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување" + forPet + " (" + percent + "%): Пронајдено " + speciesWord(found.getSpecies(), false)
                 + " " + distance + " од вашата пријава, " + timeAgo(found.getEventDate()), lost.getId());
-        create(found.getUser(), m, "Можно поклопување (" + percent + "%): Изгубено " + speciesWord(lost.getSpecies(), false)
+        create(found.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување (" + percent + "%): Изгубено " + speciesWord(lost.getSpecies(), false)
                 + " " + distance + " од местото каде го најдовте, " + timeAgo(lost.getEventDate()), found.getId());
     }
 
@@ -52,7 +53,7 @@ public class NotificationService {
     public void notifyConfirmed(Match m, Long confirmedByUserId) {
         boolean byLostOwner = m.getLostReport().getUser().getId().equals(confirmedByUserId);
         Report otherReport = byLostOwner ? m.getFoundReport() : m.getLostReport();
-        create(otherReport.getUser(), m,
+        create(otherReport.getUser(), m, NotificationType.MATCH_CONFIRMED,
                 "Поклопувањето е потврдено! Контактирајте се за " + speciesWord(m.getLostReport().getSpecies(), true) + ".",
                 otherReport.getId());
     }
@@ -78,10 +79,11 @@ public class NotificationService {
         return notifications.markAllRead(userId);
     }
 
-    private void create(User user, Match m, String message, Long ownReportId) {
+    private void create(User user, Match m, NotificationType type, String message, Long ownReportId) {
         Notification n = new Notification();
         n.setUser(user);
         n.setMatch(m);
+        n.setType(type);
         n.setMessage(message);
         notifications.save(n);
         String link = frontendUrl + "/reports/" + ownReportId;
