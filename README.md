@@ -135,7 +135,7 @@ pet-finder/
 | `users` | id, name, email, password_hash, phone, created_at |
 | `reports` | id, user_id, type (LOST / FOUND), name (опционално), species, breed, colors, size, features, description, image_url, lat, lng, address, event_date, status (ACTIVE / RESOLVED), embedding vector(1536), created_at |
 | `matches` | id, lost_report_id, found_report_id, score, distance_m, status (NEW / CONFIRMED / REJECTED), created_at |
-| `notifications` | id, user_id, match_id, message, is_read, created_at |
+| `notifications` | id, user_id, match_id, type (NEW_MATCH / MATCH_CONFIRMED), message, is_read, created_at |
 
 ---
 
@@ -159,7 +159,7 @@ pet-finder/
 | PUT | `/api/reports/{id}/resolve` | „Миленичето е пронајдено“ |
 | GET | `/api/reports/{id}/matches` | можни поклопувања (само сопственикот), со двете пријави и контакт |
 | PUT | `/api/matches/{id}` | `{ status: "CONFIRMED" \| "REJECTED" }`; при потврда другата страна добива известување |
-| GET | `/api/notifications` | последните 50: `{ id, matchId, reportId, message, isRead, createdAt }` (frontend проверува на секои 30 s) |
+| GET | `/api/notifications` | последните 50: `{ id, type, matchId, reportId, score, distanceM, message, isRead, createdAt }`. `type` = `NEW_MATCH` (можно поклопување) или `MATCH_CONFIRMED` (другата страна потврди); `score` и `distanceM` се од поклопувањето, за frontend-от да го прикаже на избраниот јазик. `message` е готов текст на македонски (истиот оди и во email-от). Frontend проверува на секои 30 s |
 | PUT | `/api/notifications/{id}/read` | обележи прочитано |
 | PUT | `/api/notifications/read-all` | „Означи ги сите прочитани“ |
 
@@ -301,7 +301,7 @@ docker compose up -d                         # база PostgreSQL + pgvector
 cd frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
-- Flyway ја креира базата при првото стартување, а `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје.
+- Flyway ја креира базата при првото стартување. `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје, а `V7__seed_demo_matches.sql` уште 2 пријави, 3 поклопувања (Чарли, Мики, Снежана, која е веќе потврдена) и известувања. Така ѕвончето и „Можни поклопувања“ не се празни уште на почеток.
 - Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
 - **Swagger UI** (пробување на целото API во прелистувач): http://localhost:8080/swagger-ui.html. Прво `POST /api/auth/login` → копирај го `token` → копче **Authorize** → залепи го.
 - **AI клуч (Google Gemini, бесплатен, без картичка).** Секој член си прави свој клуч:
@@ -323,5 +323,6 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 - **Тестови:** `cd backend && mvn test` (или во IntelliJ: десен клик на `src/test/java` → Run Tests). Треба да работи **Docker**.
   - Unit тестовите проверуваат делови одделно: формулата за поклопување, датумите, email-от, EXIF.
   - Интеграцискиот тест `MatchingFlowIntegrationTest` сам крева празна Postgres + pgvector база во Docker (Testcontainers) и го поминува целиот тек преку HTTP: регистрација → изгубено и пронајдено куче → поклопување → известувања и email → потврда → затворање. Проверува и дека туѓа пријава не може да се менува и дека друг вид или далечна пријава не се поклопува.
+  - `DemoDataIntegrationTest` е проверка „од нула“: на празна база, после сите миграции, демо корисниците може да се најават и веднаш имаат поклопувања и известувања.
   - AI и email во тестовите се лажни (mock): не треба клуч и не се праќаат вистински email-ови. Вашата `petfinder-db` база не се допира.
   - CI на GitHub ги пушта сите тестови на секој Pull Request.
