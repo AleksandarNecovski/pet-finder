@@ -301,6 +301,8 @@ docker compose up -d                         # база PostgreSQL + pgvector
 cd frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
+- **Frontend со вистинскиот backend.** Стандардно frontend-от работи со лажни податоци (`VITE_USE_MOCK=true` во `frontend/.env.development`), за да може да се развива без backend. За вистинскиот backend направи `frontend/.env.development.local` со една линија `VITE_USE_MOCK=false` (не оди на GitHub) и рестартирај го `npm run dev`. Демо корисниците и пријавите подолу ги има само во вистинскиот backend (во mock режим секоја најава поминува).
+
 - Flyway ја креира базата при првото стартување. `V2__seed_demo.sql` додава 10 пробни пријави низ Скопје, а `V7__seed_demo_matches.sql` уште 2 пријави, 3 поклопувања (Чарли, Мики, Снежана, која е веќе потврдена) и известувања. Така ѕвончето и „Можни поклопувања“ не се празни уште на почеток.
 - Демо најава: `ana@example.com` или `marko@example.com`, лозинка `demo1234`.
 - **Swagger UI** (пробување на целото API во прелистувач): http://localhost:8080/swagger-ui.html. Прво `POST /api/auth/login` → копирај го `token` → копче **Authorize** → залепи го.

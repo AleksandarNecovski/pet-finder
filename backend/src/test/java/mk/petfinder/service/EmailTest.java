@@ -42,6 +42,14 @@ class EmailTest {
     }
 
     @Test
+    void adjectiveAgreesWithTheSpecies() {
+        assertThat(NotificationService.withState(mk.petfinder.model.enums.Species.DOG, true)).isEqualTo("Пронајдено куче");
+        assertThat(NotificationService.withState(mk.petfinder.model.enums.Species.CAT, true)).isEqualTo("Пронајдена мачка");
+        assertThat(NotificationService.withState(mk.petfinder.model.enums.Species.CAT, false)).isEqualTo("Изгубена мачка");
+        assertThat(NotificationService.withState(mk.petfinder.model.enums.Species.OTHER, false)).isEqualTo("Изгубен миленик");
+    }
+
+    @Test
     void withoutSmtpNothingIsSent() {
         ObjectProvider<JavaMailSender> none = provider(null);
         new MailService(none, "", "").send("ana@example.com", "Шапа: тест", "текст", "<p>html</p>");

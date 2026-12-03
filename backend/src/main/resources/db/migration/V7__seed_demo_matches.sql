@@ -49,20 +49,20 @@ WITH m AS (
       AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.match_id = m.id)
 ), word AS (
     SELECT m.*,
-           CASE found_species WHEN 'DOG' THEN 'куче' WHEN 'CAT' THEN 'мачка' ELSE 'миленик' END AS found_word,
-           CASE lost_species  WHEN 'DOG' THEN 'куче' WHEN 'CAT' THEN 'мачка' ELSE 'миленик' END AS lost_word,
+           CASE found_species WHEN 'DOG' THEN 'Пронајдено куче' WHEN 'CAT' THEN 'Пронајдена мачка' ELSE 'Пронајден миленик' END AS found_word,
+           CASE lost_species  WHEN 'DOG' THEN 'Изгубено куче' WHEN 'CAT' THEN 'Изгубена мачка' ELSE 'Изгубен миленик' END AS lost_word,
            CASE lost_species  WHEN 'DOG' THEN 'кучето' WHEN 'CAT' THEN 'мачката' ELSE 'миленикот' END AS lost_word_the
     FROM m
 )
 INSERT INTO notifications (user_id, match_id, type, message, is_read, created_at)
 SELECT lost_user, id, 'NEW_MATCH',
-       'Можно поклопување' || COALESCE(' за ' || lost_name, '') || ' (' || pct || '): Пронајдено ' || found_word || ' '
+       'Можно поклопување' || COALESCE(' за ' || lost_name, '') || ' (' || pct || '): ' || found_word || ' '
            || dist || ' од вашата пријава',
        status = 'CONFIRMED', created_at
 FROM word
 UNION ALL
 SELECT found_user, id, 'NEW_MATCH',
-       'Можно поклопување (' || pct || '): Изгубено ' || lost_word || ' ' || dist || ' од местото каде го најдовте',
+       'Можно поклопување (' || pct || '): ' || lost_word || ' ' || dist || ' од местото каде го најдовте',
        status = 'CONFIRMED', created_at
 FROM word
 UNION ALL

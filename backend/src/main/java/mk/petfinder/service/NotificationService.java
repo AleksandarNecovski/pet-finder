@@ -42,9 +42,9 @@ public class NotificationService {
         int percent = (int) Math.round(m.getScore() * 100);
 
         String forPet = lost.getName() == null ? "" : " за " + lost.getName();
-        create(lost.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување" + forPet + " (" + percent + "%): Пронајдено " + speciesWord(found.getSpecies(), false)
+        create(lost.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување" + forPet + " (" + percent + "%): " + withState(found.getSpecies(), true)
                 + " " + distance + " од вашата пријава, " + timeAgo(found.getEventDate()), lost.getId());
-        create(found.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување (" + percent + "%): Изгубено " + speciesWord(lost.getSpecies(), false)
+        create(found.getUser(), m, NotificationType.NEW_MATCH, "Можно поклопување (" + percent + "%): " + withState(lost.getSpecies(), false)
                 + " " + distance + " од местото каде го најдовте, " + timeAgo(lost.getEventDate()), found.getId());
     }
 
@@ -113,6 +113,16 @@ public class NotificationService {
         if (days <= 0) return "денес";
         if (days == 1) return "пред 1 ден";
         return "пред " + days + " дена";
+    }
+
+    /** „Пронајдено куче“, „Пронајдена мачка“, „Изгубен миленик“: придавката по родот на именката. */
+    static String withState(Species s, boolean found) {
+        String stem = found ? "Пронајден" : "Изгубен";
+        return switch (s) {
+            case DOG -> stem + "о куче";
+            case CAT -> stem + "а мачка";
+            case OTHER -> stem + " миленик";
+        };
     }
 
     private static String speciesWord(Species s, boolean possessive) {
