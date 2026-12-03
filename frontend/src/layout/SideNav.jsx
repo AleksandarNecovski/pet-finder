@@ -12,6 +12,7 @@ import AddIcon from '@mui/icons-material/Add'
 import { navItems, newReportPath } from './navItems'
 import AccountSection from './AccountSection'
 import { useT } from '../i18n/languageContext'
+import NotificationBell from '../components/notifications/NotificationBell'
 
 export default function SideNav({ compact }) {
   const navigate = useNavigate()
@@ -102,6 +103,9 @@ export default function SideNav({ compact }) {
             {t('nav.newReport')}
           </Button>
         )}
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+  <NotificationBell variant={compact ? 'icon' : 'row'} placement="side" />
+</Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
           <AccountSection compact={compact} />
         </Box>

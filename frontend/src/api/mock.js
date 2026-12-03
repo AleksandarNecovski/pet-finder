@@ -45,7 +45,9 @@ let matches = [
 ]
 
 let notifications = [
-  { id: 1, matchId: 1, message: 'Possible match: Found dog 1.2 km away, 1 day ago', isRead: false, createdAt: '2026-11-22T14:31:00Z' },
+  { id: 1, matchId: 1, reportId: 1, score: 0.89, distanceM: 1200, isRead: false, createdAt: hoursAgo(26).createdAt },
+  { id: 2, matchId: 2, reportId: 1, score: 0.71, distanceM: 4500, isRead: false, createdAt: hoursAgo(72).createdAt },
+  { id: 3, matchId: 3, reportId: 7, score: 0.74, distanceM: 2800, isRead: true, createdAt: hoursAgo(120).createdAt },
 ]
 
 export const register = async (data) => { await delay(); return { id: 99, name: data.name, email: data.email } }
@@ -131,7 +133,17 @@ export const updateMatch = async (id, status) => {
   return matches.find((m) => m.id === Number(id))
 }
 
-export const getNotifications = async () => { await delay(200); return notifications }
+export const getNotifications = async () => {
+  await delay(200)
+  return [...notifications].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+}
+
 export const markNotificationRead = async (id) => {
+  await delay(150)
   notifications = notifications.map((n) => (n.id === Number(id) ? { ...n, isRead: true } : n))
+}
+
+export const markAllNotificationsRead = async () => {
+  await delay(150)
+  notifications = notifications.map((n) => ({ ...n, isRead: true }))
 }
