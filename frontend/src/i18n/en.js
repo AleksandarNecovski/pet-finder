@@ -52,6 +52,22 @@ export const en = {
     sameDay: 'same day',
     days: { one: '{count} day', other: '{count} days' },
   },
+  notifications: {
+    title: 'Notifications',
+    bellLabel: { one: 'Notifications ({count} unread)', other: 'Notifications ({count} unread)' },
+    possibleMatch: 'Possible match',
+    matchConfirmed: 'Match confirmed',
+    meta: '{distance} away · {time}',
+    unread: 'Unread',
+    markAll: 'Mark all as read',
+    error: 'Could not load notifications.',
+    retry: 'Try again',
+    empty: 'No notifications',
+    emptyText: "We'll let you know when we find a possible match for your reports.",
+  },
+  topbar: {
+    account: 'Account',
+  },
   landing: {
     openApp: 'Open the app',
     poweredByAi: '✨ Powered by AI',

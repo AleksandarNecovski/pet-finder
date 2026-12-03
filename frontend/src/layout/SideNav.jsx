@@ -104,8 +104,8 @@ export default function SideNav({ compact }) {
           </Button>
         )}
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-  <NotificationBell variant={compact ? 'icon' : 'row'} placement="side" />
-</Box>
+          <NotificationBell variant={compact ? 'icon' : 'row'} placement="side" />
+        </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
           <AccountSection compact={compact} />
         </Box>

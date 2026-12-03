@@ -57,12 +57,12 @@ export default function TopBar() {
             <MenuItem disabled sx={{ opacity: '1 !important', fontWeight: 700 }}>{user.name}</MenuItem>
             <MenuItem onClick={handleLogout}>
               <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>
-              {t('account.logOut')}
+              {t('common.logOut')}
             </MenuItem>
           </Menu>
         </Box>
       ) : (
-        <Button component={RouterLink} to="/login" variant="contained">{t('account.logIn')}</Button>
+        <Button component={RouterLink} to="/login" variant="contained">{t('common.logIn')}</Button>
       )}
     </Box>
   )

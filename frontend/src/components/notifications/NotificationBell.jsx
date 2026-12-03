@@ -44,7 +44,7 @@ export default function NotificationBell({ variant = 'icon', placement = 'below'
           sx={{ borderRadius: 3, minHeight: 48, width: '100%', color: 'text.secondary' }}
         >
           <ListItemIcon sx={{ minWidth: 0, mr: 1.5, color: 'inherit' }}>{icon}</ListItemIcon>
-          <ListItemText primary={t('notifications.title')} primaryTypographyProps={{ fontWeight: 600 }} />
+          <ListItemText primary={t('notifications.title')} slotProps={{ primary: { fontWeight: 600 } }} />
         </ListItemButton>
       ) : (
         <IconButton
@@ -61,8 +61,8 @@ export default function NotificationBell({ variant = 'icon', placement = 'below'
         open={!!anchor}
         anchorEl={anchor}
         onClose={() => setAnchor(null)}
-        anchorOrigin={side ? { vertical: 'top', horizontal: 'right' } : { vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={side ? { vertical: 'top', horizontal: 'left' } : { vertical: 'top', horizontal: 'right' }}
+        anchorOrigin={side ? { vertical: 'bottom', horizontal: 'right' } : { vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={side ? { vertical: 'bottom', horizontal: 'left' } : { vertical: 'top', horizontal: 'right' }}
         slotProps={{ paper: { sx: { borderRadius: 4, mt: side ? 0 : 1, ml: side ? 1 : 0 } } }}
       >
         <NotificationsPanel onClose={() => setAnchor(null)} />
