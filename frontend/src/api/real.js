@@ -34,3 +34,5 @@ export const updateMatch = (id, status) => client.put(`/matches/${id}`, { status
 
 export const getNotifications = () => client.get('/notifications').then((r) => r.data)
 export const markNotificationRead = (id) => client.put(`/notifications/${id}/read`).then((r) => r.data)
+
+export const updateReport = (id, data) => client.put(`/reports/${id}`, data).then((r) => r.data)
