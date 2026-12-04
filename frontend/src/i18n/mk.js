@@ -52,6 +52,22 @@ export const mk = {
     sameDay: 'ист ден',
     days: { one: '{count} ден', other: '{count} дена' },
   },
+  notifications: {
+    title: 'Известувања',
+    bellLabel: { one: 'Известувања ({count} непрочитано)', other: 'Известувања ({count} непрочитани)' },
+    possibleMatch: 'Можно поклопување',
+    matchConfirmed: 'Поклопувањето е потврдено',
+    meta: '{distance} оддалеченост · {time}',
+    unread: 'Непрочитано',
+    markAll: 'Означи ги сите како прочитани',
+    error: 'Известувањата не се вчитаа.',
+    retry: 'Обиди се пак',
+    empty: 'Немате известувања',
+    emptyText: 'Ќе ве известиме кога ќе најдеме можно поклопување за вашите пријави.',
+  },
+  topbar: {
+    account: 'Профил',
+  },
   landing: {
     openApp: 'Отвори ја апликацијата',
     poweredByAi: '✨ Со вештачка интелигенција',

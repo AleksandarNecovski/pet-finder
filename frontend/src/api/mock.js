@@ -44,10 +44,14 @@ let reports = [
 
 let matches = [
   { id: 1, lostReportId: 1, foundReportId: 2, score: 0.86, distanceM: 1200, status: 'NEW', createdAt: '2026-11-22T14:31:00Z' },
+  { id: 2, lostReportId: 1, foundReportId: 5, score: 0.71, distanceM: 4500, status: 'NEW', createdAt: '2026-11-20T09:10:00Z' },
+  { id: 3, lostReportId: 7, foundReportId: 8, score: 0.74, distanceM: 2800, status: 'CONFIRMED', createdAt: '2026-11-18T17:45:00Z' },
 ]
 
 let notifications = [
-  { id: 1, matchId: 1, message: 'Possible match: Found dog 1.2 km away, 1 day ago', isRead: false, createdAt: '2026-11-22T14:31:00Z' },
+  { id: 1, type: 'NEW_MATCH', matchId: 1, reportId: 1, score: 0.89, distanceM: 1200, isRead: false, createdAt: hoursAgo(26).createdAt },
+  { id: 2, type: 'NEW_MATCH', matchId: 2, reportId: 1, score: 0.71, distanceM: 4500, isRead: false, createdAt: hoursAgo(72).createdAt },
+  { id: 3, type: 'MATCH_CONFIRMED', matchId: 3, reportId: 7, score: 0.74, distanceM: 2800, isRead: true, createdAt: hoursAgo(120).createdAt },
 ]
 
 export const register = async (data) => { await delay(); return { id: 99, name: data.name, email: data.email } }
@@ -140,17 +144,34 @@ export const resolveReport = async (id) => {
   return reports.find((r) => r.id === Number(id))
 }
 
+// Like the real backend: a match carries both reports (with contact), not just their ids
+const withReports = async (m) => {
+  const [lostReport, foundReport] = await Promise.all([getReport(m.lostReportId), getReport(m.foundReportId)])
+  return { ...m, lostReport, foundReport }
+}
+
 export const getMatches = async (reportId) => {
   await delay()
-  return matches.filter((m) => m.lostReportId === Number(reportId) || m.foundReportId === Number(reportId))
+  const list = matches.filter((m) => m.lostReportId === Number(reportId) || m.foundReportId === Number(reportId))
+  return Promise.all(list.map(withReports))
 }
 export const updateMatch = async (id, status) => {
   await delay()
   matches = matches.map((m) => (m.id === Number(id) ? { ...m, status } : m))
-  return matches.find((m) => m.id === Number(id))
+  return withReports(matches.find((m) => m.id === Number(id)))
 }
 
-export const getNotifications = async () => { await delay(200); return notifications }
+export const getNotifications = async () => {
+  await delay(200)
+  return [...notifications].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+}
+
 export const markNotificationRead = async (id) => {
+  await delay(150)
   notifications = notifications.map((n) => (n.id === Number(id) ? { ...n, isRead: true } : n))
+}
+
+export const markAllNotificationsRead = async () => {
+  await delay(150)
+  notifications = notifications.map((n) => ({ ...n, isRead: true }))
 }
