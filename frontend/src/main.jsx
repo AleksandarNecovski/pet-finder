@@ -11,6 +11,7 @@ import ColorModeProvider from './theme/ColorModeProvider'
 import LanguageProvider from './i18n/LanguageProvider'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider'
+import NotificationsProvider from './components/notifications/NotificationsProvider'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')).render(
       <ColorModeProvider>
         <BrowserRouter>
           <AuthProvider>
-            <App />
+            <NotificationsProvider>
+              <App />
+            </NotificationsProvider>
           </AuthProvider>
         </BrowserRouter>
       </ColorModeProvider>
