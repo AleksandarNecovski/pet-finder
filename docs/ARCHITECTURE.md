@@ -15,7 +15,7 @@
 | API | Java 21, Spring Boot 3 (Web, Security+JWT, Validation, Data JPA, Mail, Flyway) | REST `/api/**`, бизнис логика, upload на слики |
 | AI | **Google Gemini API** (бесплатен клуч од Google AI Studio) преку Spring AI: `gemini-flash-lite-latest` (vision), `gemini-embedding-001` (1536). Се користи OpenAI-компатибилниот API на Gemini, затоа зависноста е `spring-ai-starter-model-openai`. | слика → JSON опис; опис → вектор |
 | Податоци | PostgreSQL 16 + pgvector (Docker) | 4 табели, косинусна сличност `<=>`, Haversine во SQL |
-| Фајлови | локална папка `uploads/` → (подоцна Cloudinary) | слики, сервирани на `/uploads/**` |
+| Фајлови | локална папка `uploads/` | слики, сервирани на `/uploads/**` |
 | Email | Spring Mail (SMTP) | порака за можно поклопување |
 
 **Принципи:** monorepo, API-договорот (дел 5 од планот) е единствената врска помеѓу frontend и backend → двајцата работат паралелно; frontend оди на mock податоци додека backend не е готов.
